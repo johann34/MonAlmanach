@@ -342,6 +342,12 @@
     }
     .tools-note { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; }
     .tools-note svg { width: 15px; height: 15px; color: var(--accent); }
+    .solar-ephemeris { flex-wrap: wrap; column-gap: 13px; row-gap: 5px; }
+    .solar-city { color: var(--accent-strong); font-size: 11px; font-weight: 760; }
+    .solar-metric { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+    .solar-label { color: var(--muted-2); font-size: 9px; font-weight: 720; letter-spacing: .04em; text-transform: uppercase; }
+    .solar-value { color: var(--ink); font-size: 11px; font-variant-numeric: tabular-nums; font-weight: 680; }
+    .tools-controls { display: flex; align-items: center; justify-content: flex-end; gap: 13px; }
     .toggle-set { display: flex; align-items: center; gap: 15px; }
     .check-label { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 10px; font-weight: 620; white-space: nowrap; cursor: pointer; }
     .check-label input { width: 14px; height: 14px; margin: 0; accent-color: var(--accent); cursor: pointer; }
@@ -655,6 +661,12 @@
       .day-cell { min-height: 84px; padding: 8px 6px 6px; }
       .event-pill { font-size: 7px; }
     }
+    @media (min-width: 621px) and (max-width: 1120px) {
+      .calendar-tools { flex-wrap: wrap; }
+      .solar-ephemeris { flex: 1 1 340px; }
+      .tools-controls { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; }
+      .tools-controls .toggle-set { flex-wrap: wrap; justify-content: flex-end; }
+    }
     @media (max-width: 820px) {
       .hero { align-items: flex-start; }
       .hero-right { gap: 12px; }
@@ -700,7 +712,9 @@
       .date-selectors select { width: 106px; }
       .date-selectors input { width: 68px; }
       .calendar-tools { align-items: flex-start; flex-direction: column; gap: 9px; margin-bottom: 8px; padding: 10px 0 11px; }
+      .tools-controls { width: 100%; flex-wrap: wrap; justify-content: space-between; }
       .toggle-set { width: 100%; justify-content: space-between; gap: 8px; }
+      .print-button { margin-left: auto; }
       .check-label { font-size: 9px; }
       .calendar-grid { grid-template-columns: 23px repeat(7, minmax(0, 1fr)); gap: 2px; }
       .calendar-grid.no-weeks { grid-template-columns: repeat(7, minmax(0, 1fr)); }
@@ -831,6 +845,80 @@
       .legend-grid { gap: 4px 3px; margin-top: 6px; }
       .legend-foot { margin-top: 5px; padding-top: 5px; }
     }
+
+    @page { size: landscape; margin: 9mm; }
+    @media print {
+      :root, :root[data-theme] {
+        color-scheme: light;
+        --page: #fff;
+        --page-glow: transparent;
+        --paper: #fff;
+        --paper-soft: #f7f8fa;
+        --weekend-soft: #e9eef2;
+        --ink: #1f2933;
+        --muted: #52606d;
+        --muted-2: #73808c;
+        --line: #cbd2d8;
+        --line-strong: #aeb8c2;
+        --accent: #365f83;
+        --accent-strong: #2a4f72;
+        --accent-soft: #e7f0f8;
+        --sun: #a63d3d;
+        --sun-soft: #fff0eb;
+        --winter-soft: #eef0fb;
+        --spring-soft: #fbf3e5;
+        --autumn-soft: #fbefe8;
+        --christmas-soft: #e8f4ef;
+        --summer-soft: #fbf3e3;
+        --bridge-soft: #f1ecf7;
+        --zone-a: #6d79bd;
+        --zone-b: #bd704f;
+        --zone-c: #3e8b75;
+      }
+      html, body { min-width: 0; color: var(--ink); background: #fff !important; }
+      body { font-size: 8pt; line-height: 1.2; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .app-shell { width: 100%; margin: 0; padding: 0; }
+      .hero, .info-rail, .footer-note, .view-switch, .navigation, .tools-controls { display: none !important; }
+      .main-layout { display: block; }
+      .calendar-card { padding: 0; border: 0; border-radius: 0; background: #fff; box-shadow: none; }
+      .calendar-card::before { display: block; margin-bottom: 2mm; color: #64707b; content: "Mon Almanach"; font-size: 7pt; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+      .calendar-heading { display: block; margin-bottom: 3mm; }
+      .month-context { color: #596570; font-size: 7pt; }
+      h2 { color: #18212a; font-size: 20pt; line-height: 1.08; }
+      .month-subtitle { margin-top: 1mm; color: #53606b; font-size: 7pt; }
+      .calendar-tools { display: block; min-height: 0; padding: 2mm 0; margin-bottom: 3mm; border-top: .25mm solid #bac3cb; border-bottom: .25mm solid #bac3cb; }
+      .solar-ephemeris { gap: 2mm 6mm; color: #36414b; font-size: 7pt; }
+      .solar-city, .solar-value { color: #202a33; font-size: 7pt; }
+      .solar-label { color: #687580; font-size: 6pt; }
+      .calendar-grid { min-height: 0; grid-template-columns: 7mm repeat(7, minmax(0, 1fr)); gap: 1px; break-inside: avoid; page-break-inside: avoid; }
+      .calendar-grid.no-weeks { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+      .weekday { min-height: 7mm; color: #36414b; background: #f1f3f5; font-size: 7pt; }
+      .week-number { color: #687580; font-size: 6pt; }
+      .day-cell { min-width: 0; min-height: 18mm; padding: 1mm; border-radius: 1mm; color: var(--ink); transform: none; }
+      .day-cell:hover { transform: none; }
+      .day-number { font-size: 9pt; }
+      .day-cell--today .day-number { width: 6mm; height: 6mm; margin: 0; border-radius: 1.5mm; }
+      .day-index { font-size: 6pt; }
+      .day-saint { min-height: 0; margin-top: .5mm; font-size: 6.5pt; }
+      .day-events { gap: .5mm; margin-top: .5mm; }
+      .event-pill { padding: .5mm 1mm; font-size: 5.5pt; line-height: 1.1; }
+      .semester-scroll { min-height: 0; overflow: visible; padding: 0; }
+      .semester-zone-key { margin: 0 0 2mm; }
+      .zone-key, .semester-key-note { font-size: 6pt; }
+      .semester-grid { width: 100%; min-width: 0; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.2mm; }
+      .semester-month { padding: 1mm; border-radius: 1mm; break-inside: avoid; page-break-inside: avoid; }
+      .semester-month-head { min-height: 6mm; padding: 0 .5mm .7mm; margin-bottom: .5mm; }
+      .semester-month-name { font-size: 7pt; }
+      .semester-month-count { font-size: 5.5pt; }
+      .semester-day { min-height: 3.8mm; grid-template-columns: 4.5mm 4mm minmax(0, 1fr) 1mm 1mm 1mm; gap: .3mm; padding: 0 .3mm; border-radius: .5mm; }
+      .semester-day-number { font-size: 5.5pt; }
+      .semester-day-weekday { font-size: 4.5pt; }
+      .semester-day-label { font-size: 5pt; }
+      .semester-band { width: 1mm; }
+      .semester-day--week-start::after { right: 4mm; font-size: 8pt; }
+      .calendar-footnote { margin-top: 2mm; color: #53606b; font-size: 6pt; }
+      .calendar-footnote svg { color: #53606b; }
+    }
   </style>
 </head>
 <body>
@@ -918,13 +1006,22 @@
         </div>
 
         <div class="calendar-tools">
-          <div class="tools-note">
-            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.8 11.6 8l5.2 2-5.2 1.7-1.6 5.5-1.7-5.5-5.1-1.7 5.1-2L10 2.8Z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg>
-            <span id="tools-note-copy">Sélectionnez une date pour afficher ses repères</span>
+          <div class="tools-note solar-ephemeris" id="solar-ephemeris" role="group" aria-label="Éphéméride solaire à Paris" aria-live="polite" aria-atomic="true">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="3.2" stroke="currentColor" stroke-width="1.4"/><path d="M10 1.8v2M10 16.2v2M18.2 10h-2M3.8 10h-2m14-5.8-1.4 1.4m-8.8 8.8-1.4 1.4m11.6 0-1.4-1.4M5.2 5.2 3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            <span class="solar-city" title="Calculs astronomiques pour le centre de Paris">Paris</span>
+            <span class="solar-metric"><span class="solar-label">Lever</span><time class="solar-value" id="solar-sunrise">--:--</time></span>
+            <span class="solar-metric"><span class="solar-label">Coucher</span><time class="solar-value" id="solar-sunset">--:--</time></span>
+            <span class="solar-metric"><span class="solar-label">Ensoleillement</span><span class="solar-value" id="solar-daylight">-- h -- min</span></span>
           </div>
-          <div class="toggle-set">
-            <label class="check-label"><input id="show-weeks" type="checkbox" checked> Numéros de semaine</label>
-            <label class="check-label"><input id="show-adjacent" type="checkbox" checked> Jours adjacents</label>
+          <div class="tools-controls">
+            <div class="toggle-set">
+              <label class="check-label"><input id="show-weeks" type="checkbox" checked> Numéros de semaine</label>
+              <label class="check-label"><input id="show-adjacent" type="checkbox" checked> Jours adjacents</label>
+            </div>
+            <button class="sync-button print-button" id="print-button" type="button" aria-label="Imprimer le calendrier ou l’enregistrer en PDF" title="Imprimer ou enregistrer en PDF">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6 6V2.8h8V6M5 14H3.5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H15M6 11.5h8v5.7H6z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M15.2 9.5h.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              Imprimer
+            </button>
           </div>
         </div>
 
@@ -1022,7 +1119,7 @@
         </section>
       </aside>
     </main>
-    <p class="footer-note">Un calendrier local et autonome. Seules les vacances scolaires nécessitent une connexion.</p>
+    <p class="footer-note">Mon Almanach · Version 1.1 · Un calendrier local et autonome. Seules les vacances scolaires nécessitent une connexion.</p>
   </div>
 
   <script>
@@ -1046,6 +1143,7 @@
     const FULL_DATE = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
     const SHORT_DATE = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric" });
     const DATE_TIME = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" });
+    const PARIS_CLOCK_FORMAT = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
     const MONTH_OPTIONS = Array.from({ length: 12 }, function (_, index) {
       return MONTHS.format(makeLocalDate(2024, index, 1));
     });
@@ -1158,7 +1256,7 @@
         [addDays(easter, 1), "Lundi de Pâques"],
         [makeLocalDate(year, 4, 1), "Fête du Travail"],
         [makeLocalDate(year, 4, 8), "Victoire de 1945"],
-        [addDays(easter, 39), "Ascension"],
+        [addDays(easter, 39), "Jeudi de l'Ascension"],
         [addDays(easter, 50), "Lundi de Pentecôte"],
         [makeLocalDate(year, 6, 14), "Fête nationale"],
         [makeLocalDate(year, 7, 15), "Assomption"],
@@ -1167,7 +1265,11 @@
         [makeLocalDate(year, 11, 25), "Noël"]
       ];
       const map = new Map();
-      entries.forEach(function (entry) { map.set(dateKey(entry[0]), entry[1]); });
+      entries.forEach(function (entry) {
+        const key = dateKey(entry[0]);
+        const current = map.get(key);
+        map.set(key, current ? current + " · " + entry[1] : entry[1]);
+      });
       return map;
     }
 
@@ -1228,7 +1330,10 @@
       leapBadge: document.getElementById("leap-badge"),
       viewMonth: document.getElementById("view-month"),
       viewSemester: document.getElementById("view-semester"),
-      toolsNoteCopy: document.getElementById("tools-note-copy"),
+      solarEphemeris: document.getElementById("solar-ephemeris"),
+      solarSunrise: document.getElementById("solar-sunrise"),
+      solarSunset: document.getElementById("solar-sunset"),
+      solarDaylight: document.getElementById("solar-daylight"),
       semesterZoneKey: document.getElementById("semester-zone-key"),
       monthSelect: document.getElementById("month-select"),
       yearInput: document.getElementById("year-input"),
@@ -1254,6 +1359,7 @@
       countdownList: document.getElementById("countdown-list"),
       zoneSelect: document.getElementById("zone-select"),
       syncButton: document.getElementById("sync-button"),
+      printButton: document.getElementById("print-button"),
       sourceStatus: document.getElementById("source-status"),
       sourceHeading: document.getElementById("source-heading"),
       sourceStatusText: document.getElementById("source-status-text")
@@ -1708,6 +1814,59 @@
       els.monthSelect.dataset.optionsMode = signature;
     }
 
+    function calculateParisSolarTimes(date) {
+      const yearLength = daysInYear(date.getFullYear());
+      const gamma = 2 * Math.PI / yearLength * (dayOfYear(date) - 1);
+      const equationOfTime = 229.18 * (
+        0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma)
+        - 0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma)
+      );
+      const declination = 0.006918 - 0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma)
+        - 0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma)
+        - 0.002697 * Math.cos(3 * gamma) + 0.00148 * Math.sin(3 * gamma);
+      const latitude = 48.8566 * Math.PI / 180;
+      const longitude = 2.3522;
+      const zenith = 90.833 * Math.PI / 180;
+      const hourAngleCosine = Math.cos(zenith) / (Math.cos(latitude) * Math.cos(declination))
+        - Math.tan(latitude) * Math.tan(declination);
+      if (!Number.isFinite(hourAngleCosine) || hourAngleCosine < -1 || hourAngleCosine > 1) return null;
+
+      const hourAngle = Math.acos(hourAngleCosine) * 180 / Math.PI;
+      const solarNoonUtcMinutes = 720 - 4 * longitude - equationOfTime;
+      return {
+        sunriseUtcMinutes: solarNoonUtcMinutes - 4 * hourAngle,
+        sunsetUtcMinutes: solarNoonUtcMinutes + 4 * hourAngle
+      };
+    }
+
+    function formatParisSolarTime(date, utcMinutes) {
+      const utcMidnight = utcSerial(date.getFullYear(), date.getMonth(), date.getDate()) * DAY_MS;
+      return PARIS_CLOCK_FORMAT.format(new Date(utcMidnight + Math.round(utcMinutes) * 60000));
+    }
+
+    function renderSolarEphemeris() {
+      const date = state.selectedDate;
+      const solarTimes = calculateParisSolarTimes(date);
+      els.solarEphemeris.setAttribute("aria-label", "Éphéméride solaire à Paris pour le " + formatDate(date, FULL_DATE));
+      if (!solarTimes) {
+        els.solarSunrise.textContent = "Indisponible";
+        els.solarSunset.textContent = "Indisponible";
+        els.solarDaylight.textContent = "Indisponible";
+        return;
+      }
+
+      const sunrise = formatParisSolarTime(date, solarTimes.sunriseUtcMinutes);
+      const sunset = formatParisSolarTime(date, solarTimes.sunsetUtcMinutes);
+      const durationMinutes = Math.round(solarTimes.sunsetUtcMinutes - solarTimes.sunriseUtcMinutes);
+      const durationHours = Math.floor(durationMinutes / 60);
+      const remainingMinutes = durationMinutes % 60;
+      els.solarSunrise.textContent = sunrise;
+      els.solarSunrise.dateTime = sunrise;
+      els.solarSunset.textContent = sunset;
+      els.solarSunset.dateTime = sunset;
+      els.solarDaylight.textContent = String(durationHours).padStart(2, "0") + " h " + String(remainingMinutes).padStart(2, "0") + " min";
+    }
+
     function renderMonthHeader() {
       const year = state.displayMonth.getFullYear();
       const month = state.viewMode === "semester" ? (state.displayMonth.getMonth() < 6 ? 0 : 6) : state.displayMonth.getMonth();
@@ -1743,13 +1902,7 @@
       els.monthSubtitle.textContent = isSemester
         ? count + " jours · du " + formatDate(first, dayMonth) + " au " + formatDate(last, dayMonth)
         : count + " jours · du 1 au " + count;
-      els.toolsNoteCopy.textContent = isSemester
-        ? (state.zone === "Aucunes"
-          ? "Bandes masquées · saints et fêtes toujours visibles"
-          : state.zone === "Toutes"
-            ? "Bandes continues : vacances officielles selon les zones A, B et C"
-            : "Bandes continues : vacances officielles selon " + state.zone)
-        : "Sélectionnez une date pour afficher ses repères";
+      renderSolarEphemeris();
       const navigationLabel = isSemester ? "Semestre" : "Mois";
       els.previousMonth.setAttribute("aria-label", navigationLabel + " précédent");
       els.previousMonth.title = navigationLabel + " précédent";
@@ -1833,7 +1986,9 @@
           if (key === selectedKey) classes.push("semester-day--selected");
           html += '<button type="button" class="' + classes.join(" ") + '" data-date="' + key + '" data-week="' + String(weekNumber).padStart(2, "0") + '" title="' + escapeHtml(tooltip) + '" aria-label="' + escapeHtml(tooltip) + '">';
           html += '<span class="semester-day-number">' + day + '</span><span class="semester-day-weekday">' + escapeHtml(weekdayFormatter.format(date).replace(".", "")) + '</span>';
-          html += '<span class="semester-day-label" title="' + escapeHtml(saints.join(" · ")) + '">' + escapeHtml(shortSaintName(saint) || shortSemesterLabel(date, holiday, activePeriods)) + '</span>';
+          const saintLabel = shortSaintName(saint);
+          const periodLabel = shortSemesterLabel(date, "", activePeriods);
+          html += '<span class="semester-day-label" title="' + escapeHtml(holiday || saints.join(" · ") || periodLabel) + '">' + escapeHtml(holiday || saintLabel || periodLabel) + '</span>';
 
           visibleZones.forEach(function (zone) {
             const zoneIndex = SEMESTER_ZONES.indexOf(zone);
@@ -1918,7 +2073,7 @@
           html += '<span class="day-saint" title="' + escapeHtml(saints.join(" · ")) + '">' + escapeHtml(shortSaintName(saint)) + '</span>';
           html += '<span class="day-events">';
           const hasHoliday = Boolean(holiday);
-          if (hasHoliday) html += '<span class="event-pill event-pill--holiday">' + (holiday === "Fête du Travail" ? "Fête du Travail" : "Jour férié") + "</span>";
+          if (hasHoliday) html += '<span class="event-pill event-pill--holiday" title="' + escapeHtml(holiday) + '">' + escapeHtml(holiday) + "</span>";
           if (labelPeriod && (!hasHoliday || periods.length === 1)) html += '<span class="event-pill event-pill--' + labelPeriod.category + '">' + escapeHtml(labelPeriod.label.replace("Vacances de la ", "").replace("Vacances d'", "").replace("Vacances de ", "").replace("Vacances ", "")) + "</span>";
           else if (labelPeriod && hasHoliday) html += '<span class="event-pill event-pill--' + labelPeriod.category + '">' + escapeHtml(labelPeriod.label.replace("Vacances de la ", "").replace("Vacances d'", "").replace("Vacances de ", "").replace("Vacances ", "")) + "</span>";
           html += "</span></button>";
@@ -2226,6 +2381,7 @@
         ensureCurrentData(false);
       });
       els.syncButton.addEventListener("click", function () { ensureCurrentData(true); });
+      els.printButton.addEventListener("click", function () { window.print(); });
       els.themeButton.addEventListener("click", function () {
         const isOpen = els.themeMenu.hidden;
         setThemeMenuOpen(isOpen, false);
