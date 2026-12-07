@@ -81,6 +81,58 @@
       --zone-c: #8ed1b8;
     }
 
+    :root[data-theme="leap-day"] {
+      color-scheme: light;
+      --page: #eae6d1;
+      --page-glow: rgba(66, 118, 182, .14);
+      --paper: #fbfbfb;
+      --paper-soft: #f5f4ed;
+      --weekend-soft: #eeeadb;
+      --ink: #2b2b2b;
+      --muted: #6d6c68;
+      --muted-2: #939086;
+      --line: #dedacb;
+      --line-strong: #c9c1a8;
+      --accent: #4276b6;
+      --accent-strong: #2f5c93;
+      --accent-soft: #e4edf8;
+      --sun: #b25748;
+      --sun-soft: #fbefeb;
+      --winter: #6d79bd;
+      --winter-soft: #eef0fb;
+      --zone-a: #6d79bd;
+      --zone-b: #bd704f;
+      --zone-c: #3e8b75;
+      --radius: 10px;
+      --shadow: 0 14px 36px rgba(48, 54, 60, .09), 0 2px 7px rgba(48, 54, 60, .045);
+      --shadow-small: 0 4px 12px rgba(48, 54, 60, .07);
+    }
+
+    :root[data-theme="dinky"] {
+      color-scheme: light;
+      --page: #fbfaf7;
+      --page-glow: rgba(195, 0, 0, .08);
+      --paper: #fffefd;
+      --paper-soft: #f8f6f1;
+      --weekend-soft: #f0e9e7;
+      --ink: #232323;
+      --muted: #6e6666;
+      --muted-2: #98908c;
+      --line: #e6ded8;
+      --line-strong: #d4c7bf;
+      --accent: #c30000;
+      --accent-strong: #970015;
+      --accent-soft: #fae8e8;
+      --sun: #c30000;
+      --sun-soft: #fbe9e8;
+      --zone-a: #6d79bd;
+      --zone-b: #bd704f;
+      --zone-c: #3e8b75;
+      --radius: 9px;
+      --shadow: 0 14px 36px rgba(43, 28, 28, .075), 0 2px 7px rgba(43, 28, 28, .04);
+      --shadow-small: 0 4px 12px rgba(43, 28, 28, .06);
+    }
+
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
 
@@ -166,6 +218,38 @@
     .icon-button:hover, .today-button:hover, .nav-button:hover, .sync-button:hover { transform: translateY(-1px); border-color: var(--line-strong); }
     .icon-button { width: 42px; padding: 0; color: var(--muted); }
     .icon-button svg, .today-button svg, .nav-button svg, .sync-button svg { width: 17px; height: 17px; }
+    .theme-picker { position: relative; }
+    .theme-menu {
+      position: absolute;
+      z-index: 30;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 190px;
+      margin: 0;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+    .theme-menu legend { padding: 0 4px 7px; color: var(--muted-2); font-size: 9px; font-weight: 760; letter-spacing: .12em; text-transform: uppercase; }
+    .theme-option { display: flex; width: 100%; align-items: center; gap: 9px; min-height: 34px; padding: 0 7px; border: 0; border-radius: 8px; color: var(--ink); background: transparent; text-align: left; font-size: 11px; font-weight: 620; cursor: pointer; }
+    .theme-option:hover { background: var(--paper-soft); }
+    .theme-option[aria-pressed="true"] { color: var(--accent-strong); background: var(--accent-soft); }
+    .theme-option[aria-pressed="true"]::after { content: "✓"; margin-left: auto; font-size: 12px; font-weight: 800; }
+    .theme-swatch { width: 13px; height: 13px; flex: 0 0 auto; border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); border-radius: 4px; background: var(--accent); }
+    .theme-swatch--light { background: #32695a; }
+    .theme-swatch--dark { background: #283230; }
+    .theme-swatch--leap-day { background: #4276b6; }
+    .theme-swatch--dinky { background: #c30000; }
+    :root[data-theme="leap-day"] h1,
+    :root[data-theme="leap-day"] h2,
+    :root[data-theme="leap-day"] .rail-heading,
+    :root[data-theme="dinky"] h1,
+    :root[data-theme="dinky"] h2,
+    :root[data-theme="dinky"] .rail-heading { font-family: Georgia, "Times New Roman", serif; }
+    :root[data-theme="leap-day"] .brand-mark { background: linear-gradient(145deg, #6ea2d9, #4276b6 72%); box-shadow: 0 10px 24px rgba(66, 118, 182, .23); }
+    :root[data-theme="dinky"] .brand-mark { background: linear-gradient(145deg, #494040, #171717 72%); box-shadow: 0 10px 24px rgba(23, 23, 23, .2); }
     .today-button { padding: 0 13px; color: var(--accent-strong); font-size: 12px; font-weight: 690; }
 
     .main-layout { display: grid; grid-template-columns: minmax(0, 1fr) 316px; gap: 20px; align-items: stretch; }
@@ -762,7 +846,18 @@
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="6.8" stroke="currentColor" stroke-width="1.6"/><path d="M10 6v4l2.5 1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
             Aujourd'hui
           </button>
-          <button class="icon-button" id="theme-button" type="button" aria-label="Activer le thème sombre" title="Changer de thème"></button>
+          <div class="theme-picker" id="theme-picker">
+            <button class="icon-button" id="theme-button" type="button" aria-label="Choisir un thème" title="Choisir un thème" aria-expanded="false" aria-controls="theme-menu">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.2" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.8v14.4M2.8 10h14.4" stroke="currentColor" stroke-width="1.2"/><path d="M10 2.8a7.2 7.2 0 0 1 7.2 7.2H10V2.8Z" fill="currentColor" opacity=".55"/></svg>
+            </button>
+            <fieldset class="theme-menu" id="theme-menu" hidden>
+              <legend>Choisir un thème</legend>
+              <button class="theme-option" type="button" data-theme-option="light" aria-pressed="false"><span class="theme-swatch theme-swatch--light" aria-hidden="true"></span>Clair</button>
+              <button class="theme-option" type="button" data-theme-option="dark" aria-pressed="false"><span class="theme-swatch theme-swatch--dark" aria-hidden="true"></span>Sombre</button>
+              <button class="theme-option" type="button" data-theme-option="leap-day" aria-pressed="false"><span class="theme-swatch theme-swatch--leap-day" aria-hidden="true"></span>GitHub Leap Day Theme</button>
+              <button class="theme-option" type="button" data-theme-option="dinky" aria-pressed="false"><span class="theme-swatch theme-swatch--dinky" aria-hidden="true"></span>GitHub Dinky</button>
+            </fieldset>
+          </div>
         </div>
       </div>
     </header>
@@ -1063,6 +1158,7 @@
     // --- État et préférences ---
     const nowAtStart = new Date();
     const savedTheme = safeRead(STORAGE_KEYS.theme, "light");
+    const THEMES = ["light", "dark", "leap-day", "dinky"];
     const savedZone = safeRead(STORAGE_KEYS.zone, "Zone A");
     const savedView = safeRead(STORAGE_KEYS.view, "month");
     const SEMESTER_ZONES = ["Zone A", "Zone B", "Zone C"];
@@ -1072,7 +1168,7 @@
       "Zone C": "Créteil, Montpellier, Paris, Toulouse, Versailles"
     };
     const state = {
-      theme: savedTheme === "dark" ? "dark" : "light",
+      theme: THEMES.includes(savedTheme) ? savedTheme : "light",
       zone: ["Zone A", "Zone B", "Zone C", "Toutes", "Aucunes"].includes(savedZone) ? savedZone : "Zone A",
       viewMode: savedView === "semester" ? "semester" : "month",
       showWeeks: safeRead(STORAGE_KEYS.weeks, "true") !== "false",
@@ -1107,6 +1203,9 @@
       clockWeekNumber: document.getElementById("clock-week-number"),
       todayButton: document.getElementById("today-button"),
       themeButton: document.getElementById("theme-button"),
+      themePicker: document.getElementById("theme-picker"),
+      themeMenu: document.getElementById("theme-menu"),
+      themeOptions: Array.from(document.querySelectorAll("[data-theme-option]")),
       monthTitle: document.getElementById("month-title"),
       monthContext: document.getElementById("month-context"),
       monthSubtitle: document.getElementById("month-subtitle"),
@@ -1560,16 +1659,16 @@
 
     function applyTheme() {
       document.documentElement.dataset.theme = state.theme;
-      if (state.theme === "dark") {
-        els.themeButton.innerHTML = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="3.4" stroke="currentColor" stroke-width="1.5"/><path d="M10 2v1.7M10 16.3V18M18 10h-1.7M3.7 10H2m13.7-5.7-1.2 1.2M5.5 14.5l-1.2 1.2m11.4 0-1.2-1.2M5.5 5.5 4.3 4.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
-        els.themeButton.setAttribute("aria-label", "Activer le thème clair");
-        els.themeButton.title = "Passer au thème clair";
-      } else {
-        els.themeButton.innerHTML = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16.5 12.7A6.9 6.9 0 0 1 7.3 3.5a7.1 7.1 0 1 0 9.2 9.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
-        els.themeButton.setAttribute("aria-label", "Activer le thème sombre");
-        els.themeButton.title = "Passer au thème sombre";
-      }
+      els.themeOptions.forEach(function (option) {
+        option.setAttribute("aria-pressed", String(option.dataset.themeOption === state.theme));
+      });
       safeWrite(STORAGE_KEYS.theme, state.theme);
+    }
+
+    function setThemeMenuOpen(isOpen, returnFocus) {
+      els.themeMenu.hidden = !isOpen;
+      els.themeButton.setAttribute("aria-expanded", String(isOpen));
+      if (returnFocus) els.themeButton.focus();
     }
 
     function populateMonthSelect() {
@@ -2100,8 +2199,31 @@
       });
       els.syncButton.addEventListener("click", function () { ensureCurrentData(true); });
       els.themeButton.addEventListener("click", function () {
-        state.theme = state.theme === "light" ? "dark" : "light";
-        applyTheme();
+        const isOpen = els.themeMenu.hidden;
+        setThemeMenuOpen(isOpen, false);
+        if (isOpen) {
+          const selectedOption = els.themeOptions.find(function (option) { return option.dataset.themeOption === state.theme; });
+          (selectedOption || els.themeOptions[0]).focus();
+        }
+      });
+      els.themeOptions.forEach(function (option) {
+        option.addEventListener("click", function () {
+          state.theme = option.dataset.themeOption;
+          applyTheme();
+          setThemeMenuOpen(false, true);
+        });
+      });
+      els.themeMenu.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          setThemeMenuOpen(false, true);
+        }
+      });
+      els.themePicker.addEventListener("focusout", function (event) {
+        if (!els.themePicker.contains(event.relatedTarget)) setThemeMenuOpen(false, false);
+      });
+      document.addEventListener("pointerdown", function (event) {
+        if (!els.themeMenu.hidden && !els.themePicker.contains(event.target)) setThemeMenuOpen(false, false);
       });
       window.addEventListener("pagehide", function () {
         window.clearInterval(clockInterval);
