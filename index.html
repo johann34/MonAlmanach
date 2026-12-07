@@ -133,6 +133,43 @@
       --shadow-small: 0 4px 12px rgba(43, 28, 28, .06);
     }
 
+    :root[data-theme="midnight"] {
+      color-scheme: dark;
+      --page: #252525;
+      --page-glow: rgba(255, 204, 0, .08);
+      --paper: #2d2d2c;
+      --paper-soft: #333331;
+      --weekend-soft: #36342c;
+      --ink: #f0e7d5;
+      --muted: #b6b6b6;
+      --muted-2: #929292;
+      --line: #454545;
+      --line-strong: #5a5a55;
+      --accent: #ffcc00;
+      --accent-strong: #ffdf73;
+      --accent-soft: #403a24;
+      --sun: #f1a37c;
+      --sun-soft: #49342f;
+      --winter: #aab8f5;
+      --winter-soft: #35384d;
+      --spring: #e9c16b;
+      --spring-soft: #443c29;
+      --autumn: #e49a79;
+      --autumn-soft: #47332b;
+      --christmas: #84c5aa;
+      --christmas-soft: #2d4239;
+      --summer: #ecc36d;
+      --summer-soft: #443a28;
+      --bridge: #c4a0e7;
+      --bridge-soft: #40344e;
+      --zone-a: #9eaaf2;
+      --zone-b: #e59b79;
+      --zone-c: #83c9ad;
+      --radius: 14px;
+      --shadow: 0 18px 50px rgba(0, 0, 0, .3), 0 2px 8px rgba(0, 0, 0, .2);
+      --shadow-small: 0 4px 14px rgba(0, 0, 0, .2);
+    }
+
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
 
@@ -242,6 +279,7 @@
     .theme-swatch--dark { background: #283230; }
     .theme-swatch--leap-day { background: #4276b6; }
     .theme-swatch--dinky { background: #c30000; }
+    .theme-swatch--midnight { border-color: #ffcc00; background: #252525; }
     :root[data-theme="leap-day"] h1,
     :root[data-theme="leap-day"] h2,
     :root[data-theme="leap-day"] .rail-heading,
@@ -250,6 +288,7 @@
     :root[data-theme="dinky"] .rail-heading { font-family: Georgia, "Times New Roman", serif; }
     :root[data-theme="leap-day"] .brand-mark { background: linear-gradient(145deg, #6ea2d9, #4276b6 72%); box-shadow: 0 10px 24px rgba(66, 118, 182, .23); }
     :root[data-theme="dinky"] .brand-mark { background: linear-gradient(145deg, #494040, #171717 72%); box-shadow: 0 10px 24px rgba(23, 23, 23, .2); }
+    :root[data-theme="midnight"] .brand-mark { color: #ffcc00; background: linear-gradient(145deg, #444, #191919 72%); box-shadow: 0 10px 24px rgba(0, 0, 0, .35); }
     .today-button { padding: 0 13px; color: var(--accent-strong); font-size: 12px; font-weight: 690; }
 
     .main-layout { display: grid; grid-template-columns: minmax(0, 1fr) 316px; gap: 20px; align-items: stretch; }
@@ -958,8 +997,9 @@
               <legend>Choisir un thème</legend>
               <button class="theme-option" type="button" data-theme-option="light" aria-pressed="false"><span class="theme-swatch theme-swatch--light" aria-hidden="true"></span>Clair</button>
               <button class="theme-option" type="button" data-theme-option="dark" aria-pressed="false"><span class="theme-swatch theme-swatch--dark" aria-hidden="true"></span>Sombre</button>
-              <button class="theme-option" type="button" data-theme-option="leap-day" aria-pressed="false"><span class="theme-swatch theme-swatch--leap-day" aria-hidden="true"></span>GitHub Leap Day Theme</button>
-              <button class="theme-option" type="button" data-theme-option="dinky" aria-pressed="false"><span class="theme-swatch theme-swatch--dinky" aria-hidden="true"></span>GitHub Dinky</button>
+              <button class="theme-option" type="button" data-theme-option="leap-day" aria-pressed="false"><span class="theme-swatch theme-swatch--leap-day" aria-hidden="true"></span>Leap Day Theme</button>
+              <button class="theme-option" type="button" data-theme-option="dinky" aria-pressed="false"><span class="theme-swatch theme-swatch--dinky" aria-hidden="true"></span>Dinky</button>
+              <button class="theme-option" type="button" data-theme-option="midnight" aria-pressed="false"><span class="theme-swatch theme-swatch--midnight" aria-hidden="true"></span>Midnight</button>
             </fieldset>
           </div>
         </div>
@@ -1119,7 +1159,7 @@
         </section>
       </aside>
     </main>
-    <p class="footer-note">Mon Almanach · Version 1.1 · Un calendrier local et autonome. Seules les vacances scolaires nécessitent une connexion.</p>
+    <p class="footer-note">Mon Almanach · Version 1.2 · Un calendrier local et autonome. Seules les vacances scolaires nécessitent une connexion.</p>
   </div>
 
   <script>
@@ -1276,7 +1316,7 @@
     // --- État et préférences ---
     const nowAtStart = new Date();
     const savedTheme = safeRead(STORAGE_KEYS.theme, "light");
-    const THEMES = ["light", "dark", "leap-day", "dinky"];
+    const THEMES = ["light", "dark", "leap-day", "dinky", "midnight"];
     const savedZone = safeRead(STORAGE_KEYS.zone, "Zone A");
     const savedView = safeRead(STORAGE_KEYS.view, "month");
     const SEMESTER_ZONES = ["Zone A", "Zone B", "Zone C"];
@@ -2354,8 +2394,7 @@
         const date = parseDateKey(button.dataset.date);
         if (!date) return;
         state.selectedDate = date;
-        state.displayMonth = makeLocalDate(date.getFullYear(), date.getMonth(), 1);
-        setViewMode("month");
+        renderCalendar();
       });
       els.showWeeks.checked = state.showWeeks;
       els.showWeeks.addEventListener("change", function () {
