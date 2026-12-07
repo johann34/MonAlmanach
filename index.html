@@ -392,6 +392,7 @@
     .check-label input { width: 14px; height: 14px; margin: 0; accent-color: var(--accent); cursor: pointer; }
     .calendar-grid { display: grid; min-height: 570px; grid-template-columns: 35px repeat(7, minmax(0, 1fr)); gap: 5px; }
     .calendar-grid.no-weeks { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .calendar-grid.no-weeks .week-number { display: none; }
     .semester-scroll { min-width: 0; min-height: 570px; overflow-x: auto; overscroll-behavior-x: contain; padding: 1px 1px 7px; }
     .semester-zone-key { display: flex; align-items: center; gap: 9px; margin: 0 2px 8px; }
     .zone-key { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 10px; font-weight: 700; }
@@ -1159,7 +1160,7 @@
         </section>
       </aside>
     </main>
-    <p class="footer-note">Mon Almanach · Version 1.2 · Un calendrier local et autonome. Seules les vacances scolaires nécessitent une connexion.</p>
+    <p class="footer-note">Mon Almanach · Version 1.3 · Un calendrier local et autonome. Seules les vacances scolaires nécessitent une connexion.</p>
   </div>
 
   <script>
