@@ -262,13 +262,17 @@
     .calendar-card { min-width: 0; padding: 24px 25px 20px; }
 
     .calendar-heading {
-      display: flex;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      grid-template-areas: "title view navigation";
       align-items: flex-start;
       gap: 20px;
       margin-bottom: 21px;
     }
+    .calendar-heading > div:first-child { grid-area: title; min-width: 0; }
     .view-switch {
+      grid-area: view;
+      justify-self: center;
       display: inline-flex;
       flex: 0 0 auto;
       align-items: center;
@@ -307,7 +311,7 @@
     .year-badge.visible { display: inline-flex; }
     .month-subtitle { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
 
-    .navigation { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .navigation { grid-area: navigation; display: flex; width: 100%; min-width: 0; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
     .nav-group { display: flex; gap: 5px; }
     .nav-button { min-width: 38px; min-height: 38px; padding: 0 9px; color: var(--muted); border-radius: 11px; }
     .nav-button.year-nav { width: auto; padding: 0 10px; font-size: 10px; font-weight: 680; }
@@ -659,9 +663,14 @@
       .main-layout { grid-template-columns: 1fr; }
       .info-rail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .legend-card { grid-column: span 2; }
-      .calendar-heading { flex-wrap: wrap; flex-direction: row; align-items: center; }
+      .calendar-heading {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "title view" "navigation navigation";
+        align-items: start;
+        gap: 12px;
+      }
       .navigation { max-width: none; width: 100%; justify-content: space-between; }
-      .view-switch { margin-left: auto; }
+      .view-switch { justify-self: end; margin-left: 0; }
       .day-cell { min-height: 84px; }
     }
     @media (max-width: 620px) {
@@ -677,7 +686,7 @@
       .clock-detail { justify-content: flex-start; }
       .clock-time { font-size: 22px; }
       .calendar-card { padding: 17px 11px 15px; border-radius: 17px; }
-      .calendar-heading { flex-direction: column; align-items: stretch; gap: 12px; margin-bottom: 14px; }
+      .calendar-heading { gap: 12px; margin-bottom: 14px; }
       .view-switch { margin-left: 0; align-self: flex-start; }
       .month-title-line { flex-wrap: wrap; }
       h2 { font-size: 28px; }
@@ -733,8 +742,15 @@
       .app-shell { padding-top: 15px; padding-bottom: 18px; }
       .hero { padding-bottom: 12px; }
       .calendar-card { padding: 14px 14px 12px; }
-      .calendar-heading { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 9px; }
-      .calendar-heading > div:first-child { margin-right: auto; }
+      .calendar-heading {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "title view" "navigation navigation";
+        align-items: start;
+        gap: 8px;
+        margin-bottom: 9px;
+      }
+      .calendar-heading > div:first-child { margin-right: 0; }
+      .view-switch { justify-self: end; margin-left: 0; }
       .navigation { width: 100%; justify-content: space-between; }
       .calendar-grid, .semester-scroll { min-height: 570px; }
       .day-cell { min-height: 84px; padding: 6px 4px 4px; }
@@ -842,7 +858,7 @@
           <div class="clock-detail"><span id="clock-weekday"></span><span class="clock-dot"></span><span>Semaine <strong id="clock-week-number">--</strong></span></div>
         </div>
         <div class="hero-actions">
-          <button class="today-button" id="today-button" type="button" aria-label="Revenir à la date d'aujourd'hui">
+          <button class="today-button" id="today-button" type="button" aria-label="Revenir à la date d'aujourd'hui" aria-keyshortcuts="A" title="Aujourd’hui (A)">
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="6.8" stroke="currentColor" stroke-width="1.6"/><path d="M10 6v4l2.5 1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
             Aujourd'hui
           </button>
@@ -874,8 +890,8 @@
             <p class="month-subtitle" id="month-subtitle"></p>
           </div>
           <div class="view-switch" role="group" aria-label="Mode d'affichage">
-            <button class="view-switch-btn is-active" id="view-month" type="button" data-view="month" aria-pressed="true">Mois</button>
-            <button class="view-switch-btn" id="view-semester" type="button" data-view="semester" aria-pressed="false">Semestre</button>
+            <button class="view-switch-btn is-active" id="view-month" type="button" data-view="month" aria-pressed="true" aria-keyshortcuts="M" title="Vue mois (M)">Mois</button>
+            <button class="view-switch-btn" id="view-semester" type="button" data-view="semester" aria-pressed="false" aria-keyshortcuts="S" title="Vue semestre (S)">Semestre</button>
           </div>
           <nav class="navigation" aria-label="Navigation dans le calendrier">
             <div class="nav-group">
@@ -2145,6 +2161,18 @@
       els.previousYear.addEventListener("click", function () { changeYear(-1); });
       els.nextYear.addEventListener("click", function () { changeYear(1); });
       els.todayButton.addEventListener("click", goToToday);
+      document.addEventListener("keydown", function (event) {
+        if (event.defaultPrevented || event.repeat || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+        const target = event.target;
+        if (target && (target.isContentEditable || (typeof target.closest === "function" && target.closest("input, textarea, select, [contenteditable='true'], [role='textbox']")))) return;
+        const key = event.key.toLowerCase();
+        if (!["m", "s", "a"].includes(key)) return;
+        event.preventDefault();
+        if (!els.themeMenu.hidden) setThemeMenuOpen(false, true);
+        if (key === "m") setViewMode("month");
+        else if (key === "s") setViewMode("semester");
+        else goToToday();
+      });
       els.monthSelect.addEventListener("change", function () {
         state.displayMonth = makeLocalDate(state.displayMonth.getFullYear(), Number(els.monthSelect.value), 1);
         renderCalendar();
