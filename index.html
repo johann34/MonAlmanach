@@ -2394,7 +2394,22 @@
         const date = parseDateKey(button.dataset.date);
         if (!date) return;
         state.selectedDate = date;
-        renderCalendar();
+        els.semesterGrid.querySelectorAll(".semester-day--selected").forEach(function (selectedButton) {
+          selectedButton.classList.remove("semester-day--selected");
+        });
+        button.classList.add("semester-day--selected");
+        renderSelection();
+        renderSolarEphemeris();
+      });
+      els.semesterGrid.addEventListener("dblclick", function (event) {
+        const button = event.target.closest("button[data-date]");
+        if (!button) return;
+        const date = parseDateKey(button.dataset.date);
+        if (!date) return;
+        event.preventDefault();
+        state.selectedDate = date;
+        state.displayMonth = makeLocalDate(date.getFullYear(), date.getMonth(), 1);
+        setViewMode("month");
       });
       els.showWeeks.checked = state.showWeeks;
       els.showWeeks.addEventListener("change", function () {
