@@ -454,12 +454,16 @@
     .semester-band.is-start { border-top-left-radius: 3px; border-top-right-radius: 3px; }
     .semester-band.is-end { border-bottom-left-radius: 3px; border-bottom-right-radius: 3px; }
     .semester-day-label { min-width: 0; overflow: hidden; color: var(--muted); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+    .semester-day-label--season { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .semester-day-label--season .season-label-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .semester-day-label--season .season-label-symbol { flex: 0 0 auto; }
     :root[data-view-mode="semester"][data-show-zones="false"] .semester-zone-key { display: none; }
     :root[data-view-mode="semester"][data-show-zones="false"] .semester-day { grid-template-columns: 21px 21px minmax(0, 1fr); }
     :root[data-view-mode="semester"][data-show-zones="false"] .semester-band { display: none; }
     :root[data-view-mode="semester"][data-selected-zones="single"] .semester-day { grid-template-columns: 21px 21px minmax(0, 1fr) 4px; }
     .day-saint { min-height: 11px; margin-top: 1px; overflow: hidden; color: var(--muted-2); font-size: 10px; line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; }
     .semester-day--holiday .semester-day-label { color: var(--sun); font-weight: 700; }
+    .semester-day--season .semester-day-label { color: var(--accent-strong); font-weight: 700; }
     [data-view-mode="semester"] .toggle-set { display: none; }
     [data-view-mode="semester"] .calendar-tools { min-height: 36px; }
     .weekday {
@@ -555,6 +559,9 @@
     .event-pill--printemps { color: var(--spring); background: var(--spring-soft); }
     .event-pill--ete { color: var(--summer); background: var(--summer-soft); }
     .event-pill--pont { color: var(--bridge); background: var(--bridge-soft); }
+    .event-pill--season { display: inline-flex; align-items: center; gap: 4px; color: var(--accent-strong); background: var(--accent-soft); }
+    .event-pill-season-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .event-pill-season-symbol { flex: 0 0 auto; }
     .day-cell--holiday .event-pill--holiday { background: var(--paper); }
     .calendar-footnote { display: flex; align-items: flex-start; gap: 8px; margin: 13px 2px 0; color: var(--muted); font-size: 10px; }
     .calendar-footnote svg { flex: 0 0 auto; width: 14px; height: 14px; margin-top: 1px; color: var(--accent); }
@@ -598,6 +605,9 @@
     .event-detail--printemps .event-detail-dot { background: var(--spring); }
     .event-detail--ete .event-detail-dot { background: var(--summer); }
     .event-detail--pont .event-detail-dot { background: var(--bridge); }
+    .event-detail--season .event-detail-dot { background: var(--accent); }
+    .event-detail--season strong { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .event-detail-season-symbol { flex: 0 0 auto; }
     .event-detail strong { display: block; font-size: 11px; font-weight: 700; }
     .event-detail small { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; line-height: 1.35; }
     .no-event { margin: 0; color: var(--muted); font-size: 11px; }
@@ -1160,7 +1170,7 @@
         </section>
       </aside>
     </main>
-    <p class="footer-note">Mon Almanach · Version 1.3 · Un calendrier local et autonome. Seules les vacances scolaires nécessitent une connexion.</p>
+    <p class="footer-note">Mon Almanach · Version 1.4 · Un calendrier local et autonome. Seules les vacances scolaires nécessitent une connexion.</p>
   </div>
 
   <script>
@@ -1312,6 +1322,145 @@
         map.set(key, current ? current + " · " + entry[1] : entry[1]);
       });
       return map;
+    }
+
+    const SEASON_EVENT_DEFINITIONS = [
+      { month: 3, label: "PRINTEMPS", symbol: "🌱", description: "Équinoxe de printemps" },
+      { month: 6, label: "ÉTÉ", symbol: "☀️", description: "Solstice d'été" },
+      { month: 9, label: "AUTOMNE", symbol: "🍂", description: "Équinoxe d'automne" },
+      { month: 12, label: "HIVER", symbol: "❄️", description: "Solstice d'hiver" }
+    ];
+    const SEASON_JDE_COEFFICIENTS_1000_3000 = [
+      [2451623.80984, 365242.37404, 0.05169, -0.00411, -0.00057],
+      [2451716.56767, 365241.62603, 0.00325, 0.00888, -0.00030],
+      [2451810.21715, 365242.01767, -0.11575, 0.00337, 0.00078],
+      [2451900.05952, 365242.74049, -0.06223, -0.00823, 0.00032]
+    ];
+    const SEASON_JDE_COEFFICIENTS_MINUS1000_1000 = [
+      [1721139.29189, 365242.13740, 0.06134, 0.00111, -0.00071],
+      [1721233.25401, 365241.72562, -0.05323, 0.00907, -0.00025],
+      [1721325.70455, 365242.49558, -0.11677, -0.00297, 0.00074],
+      [1721423.39987, 365242.88257, -0.00769, -0.00933, -0.00006]
+    ];
+    const SEASON_PERIODIC_TERMS = [
+      [485, 324.96, 1934.136], [203, 337.23, 32964.467], [199, 342.08, 20.186],
+      [182, 27.85, 445267.112], [156, 73.14, 45036.886], [136, 171.52, 22518.443],
+      [77, 222.54, 65928.934], [74, 296.72, 3034.906], [70, 243.58, 9037.513],
+      [58, 119.81, 33718.147], [52, 297.17, 150.678], [50, 21.02, 2281.226],
+      [45, 247.54, 29929.562], [44, 325.15, 31555.956], [29, 60.93, 4443.417],
+      [18, 155.12, 67555.328], [17, 288.79, 4562.452], [16, 198.04, 62894.029],
+      [14, 199.76, 31436.921], [12, 95.39, 14577.848], [12, 287.11, 31931.756],
+      [12, 320.81, 34777.259], [9, 227.73, 1222.114], [8, 15.45, 16859.074]
+    ];
+    const PARIS_CIVIL_DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Europe/Paris", calendar: "gregory", year: "numeric", month: "2-digit", day: "2-digit", era: "short"
+    });
+    const SEASON_EVENT_CACHE = new Map();
+
+    // Approximation de Meeus, chapitre 27; ΔT selon les polynômes Espenak/Meeus publiés par la NASA.
+    function deltaTSeconds(year, month) {
+      const y = year + (month - 0.5) / 12;
+      let t;
+      let u;
+      if (y < -500) {
+        u = (y - 1820) / 100;
+        return -20 + 32 * u * u;
+      }
+      if (y < 500) {
+        u = y / 100;
+        return 10583.6 - 1014.41 * u + 33.78311 * u ** 2 - 5.952053 * u ** 3
+          - 0.1798452 * u ** 4 + 0.022174192 * u ** 5 + 0.0090316521 * u ** 6;
+      }
+      if (y < 1600) {
+        u = (y - 1000) / 100;
+        return 1574.2 - 556.01 * u + 71.23472 * u ** 2 + 0.319781 * u ** 3
+          - 0.8503463 * u ** 4 - 0.005050998 * u ** 5 + 0.0083572073 * u ** 6;
+      }
+      if (y < 1700) {
+        t = y - 1600;
+        return 120 - 0.9808 * t - 0.01532 * t ** 2 + t ** 3 / 7129;
+      }
+      if (y < 1800) {
+        t = y - 1700;
+        return 8.83 + 0.1603 * t - 0.0059285 * t ** 2 + 0.00013336 * t ** 3 - t ** 4 / 1174000;
+      }
+      if (y < 1860) {
+        t = y - 1800;
+        return 13.72 - 0.332447 * t + 0.0068612 * t ** 2 + 0.0041116 * t ** 3
+          - 0.00037436 * t ** 4 + 0.0000121272 * t ** 5 - 0.0000001699 * t ** 6 + 0.000000000875 * t ** 7;
+      }
+      if (y < 1900) {
+        t = y - 1860;
+        return 7.62 + 0.5737 * t - 0.251754 * t ** 2 + 0.01680668 * t ** 3 - 0.0004473624 * t ** 4 + t ** 5 / 233174;
+      }
+      if (y < 1920) {
+        t = y - 1900;
+        return -2.79 + 1.494119 * t - 0.0598939 * t ** 2 + 0.0061966 * t ** 3 - 0.000197 * t ** 4;
+      }
+      if (y < 1941) {
+        t = y - 1920;
+        return 21.20 + 0.84493 * t - 0.076100 * t ** 2 + 0.0020936 * t ** 3;
+      }
+      if (y < 1961) {
+        t = y - 1950;
+        return 29.07 + 0.407 * t - t ** 2 / 233 + t ** 3 / 2547;
+      }
+      if (y < 1986) {
+        t = y - 1975;
+        return 45.45 + 1.067 * t - t ** 2 / 260 - t ** 3 / 718;
+      }
+      if (y < 2005) {
+        t = y - 2000;
+        return 63.86 + 0.3345 * t - 0.060374 * t ** 2 + 0.0017275 * t ** 3
+          + 0.000651814 * t ** 4 + 0.00002373599 * t ** 5;
+      }
+      if (y < 2050) {
+        t = y - 2000;
+        return 62.92 + 0.32217 * t + 0.005589 * t ** 2;
+      }
+      if (y < 2150) return -20 + 32 * ((y - 1820) / 100) ** 2 - 0.5628 * (2150 - y);
+      u = (y - 1820) / 100;
+      return -20 + 32 * u * u;
+    }
+
+    function seasonJde(year, eventIndex) {
+      const coefficientsByEvent = year >= 1000 ? SEASON_JDE_COEFFICIENTS_1000_3000 : SEASON_JDE_COEFFICIENTS_MINUS1000_1000;
+      const y = year >= 1000 ? (year - 2000) / 1000 : year / 1000;
+      const coefficients = coefficientsByEvent[eventIndex];
+      const jde0 = coefficients[0] + coefficients[1] * y + coefficients[2] * y ** 2 + coefficients[3] * y ** 3 + coefficients[4] * y ** 4;
+      const centuries = (jde0 - 2451545) / 36525;
+      const radians = Math.PI / 180;
+      const w = (35999.373 * centuries - 2.47) * radians;
+      const correctionDenominator = 1 + 0.0334 * Math.cos(w) + 0.0007 * Math.cos(2 * w);
+      const periodicSum = SEASON_PERIODIC_TERMS.reduce(function (sum, term) {
+        return sum + term[0] * Math.cos((term[1] + term[2] * centuries) * radians);
+      }, 0);
+      return jde0 + 0.00001 * periodicSum / correctionDenominator;
+    }
+
+    function dateKeyInParis(instant) {
+      const parts = {};
+      PARIS_CIVIL_DATE_FORMATTER.formatToParts(instant).forEach(function (part) { parts[part.type] = part.value; });
+      const yearNumber = Number(String(parts.year).replace(/,/g, ""));
+      const year = parts.era === "BC" ? 1 - yearNumber : yearNumber;
+      return dateKey(makeLocalDate(year, Number(parts.month) - 1, Number(parts.day)));
+    }
+
+    function seasonalEventsForYear(year) {
+      if (SEASON_EVENT_CACHE.has(year)) return SEASON_EVENT_CACHE.get(year);
+      const events = new Map();
+      SEASON_EVENT_DEFINITIONS.forEach(function (definition, index) {
+        const jde = seasonJde(year, index);
+        const utcMilliseconds = (jde - deltaTSeconds(year, definition.month) / 86400 - 2440587.5) * DAY_MS;
+        const instant = new Date(utcMilliseconds);
+        if (!Number.isNaN(instant.getTime())) events.set(dateKeyInParis(instant), definition);
+      });
+      SEASON_EVENT_CACHE.set(year, events);
+      return events;
+    }
+
+    function seasonalEventOn(date) {
+      return seasonalEventsForYear(date.getFullYear()).get(dateKey(date)) || null;
     }
 
     // --- État et préférences ---
@@ -1952,13 +2101,14 @@
       els.leapBadge.classList.toggle("visible", isLeapYear(year));
     }
 
-    function makeTooltip(date, holiday, periods) {
+    function makeTooltip(date, holiday, periods, seasonEvent) {
       const parts = [formatDate(date, FULL_DATE)];
       parts.push("Jour " + dayOfYear(date) + " sur " + daysInYear(date.getFullYear()));
       parts.push("Semaine ISO " + String(isoWeek(date).week).padStart(2, "0"));
       const saints = saintNamesOn(date);
       if (saints.length) parts.push((saints.length > 1 ? "Saints du jour : " : "Saint du jour : ") + saints.join(" · "));
       if (holiday) parts.push("Jour férié : " + holiday);
+      if (seasonEvent) parts.push("Phénomène astronomique : " + seasonEvent.description);
       periods.forEach(function (period) { parts.push(period.label + " · " + formatRange(period.startKey, period.endKey)); });
       return parts.join(" · ");
     }
@@ -2011,25 +2161,34 @@
           const key = dateKey(date);
           const weekNumber = isoWeek(date).week;
           const holiday = holidayName(date);
+          const seasonEvent = seasonalEventOn(date);
           const saints = saintNamesOn(date);
           const saint = saints[0] || "";
           const activePeriods = periodsForView(key);
           const tooltipPeriods = activePeriods.map(function (period) {
             return Object.assign({}, period, { label: period.label + " (" + period.zone + ")" });
           });
-          const tooltip = makeTooltip(date, holiday, tooltipPeriods);
+          const tooltip = makeTooltip(date, holiday, tooltipPeriods, seasonEvent);
           const classes = ["semester-day"];
           if (date.getDay() === 1) classes.push("semester-day--week-start");
           if (date.getDay() === 0 || date.getDay() === 6) classes.push("semester-day--weekend");
           if (date.getDay() === 0) classes.push("semester-day--sunday");
           if (holiday) classes.push("semester-day--holiday");
+          if (seasonEvent) classes.push("semester-day--season");
           if (key === todayKey) classes.push("semester-day--today");
           if (key === selectedKey) classes.push("semester-day--selected");
           html += '<button type="button" class="' + classes.join(" ") + '" data-date="' + key + '" data-week="' + String(weekNumber).padStart(2, "0") + '" title="' + escapeHtml(tooltip) + '" aria-label="' + escapeHtml(tooltip) + '">';
           html += '<span class="semester-day-number">' + day + '</span><span class="semester-day-weekday">' + escapeHtml(weekdayFormatter.format(date).replace(".", "")) + '</span>';
           const saintLabel = shortSaintName(saint);
           const periodLabel = shortSemesterLabel(date, "", activePeriods);
-          html += '<span class="semester-day-label" title="' + escapeHtml(holiday || saints.join(" · ") || periodLabel) + '">' + escapeHtml(holiday || saintLabel || periodLabel) + '</span>';
+          const eventLabel = [holiday, seasonEvent && seasonEvent.label].filter(Boolean).join(" · ");
+          const labelTitle = [eventLabel, seasonEvent && seasonEvent.description, saints.join(" · "), periodLabel].filter(Boolean).join(" · ");
+          if (seasonEvent) {
+            const seasonLabel = holiday ? holiday + " · " + seasonEvent.label : seasonEvent.label;
+            html += '<span class="semester-day-label semester-day-label--season" title="' + escapeHtml(labelTitle) + '"><span class="season-label-text">' + escapeHtml(seasonLabel) + '</span><span class="season-label-symbol" aria-hidden="true">' + escapeHtml(seasonEvent.symbol) + '</span></span>';
+          } else {
+            html += '<span class="semester-day-label" title="' + escapeHtml(labelTitle) + '">' + escapeHtml(eventLabel || saintLabel || periodLabel) + '</span>';
+          }
 
           visibleZones.forEach(function (zone) {
             const zoneIndex = SEMESTER_ZONES.indexOf(zone);
@@ -2092,6 +2251,7 @@
           const isToday = key === todayKey;
           const isSelected = key === selectedKey;
           const holiday = holidayName(date);
+          const seasonEvent = seasonalEventOn(date);
           const saints = saintNamesOn(date);
           const saint = saints[0] || "";
           const periods = periodsForView(key);
@@ -2106,7 +2266,7 @@
           if (isToday) classes.push("day-cell--today");
           if (isSelected) classes.push("day-cell--selected");
           if (period) classes.push("day-cell--break-" + period.category);
-          const tooltip = makeTooltip(date, holiday, periods);
+          const tooltip = makeTooltip(date, holiday, periods, seasonEvent);
           const safeTooltip = escapeHtml(tooltip);
           const safeLabel = escapeHtml(formatDate(date, FULL_DATE));
           html += '<button type="button" class="' + classes.join(" ") + '" data-date="' + key + '" data-tooltip="' + safeTooltip + '" title="' + safeTooltip + '" aria-label="' + safeLabel + '. ' + safeTooltip + '"' + (hidden ? ' tabindex="-1" aria-hidden="true"' : "") + ">";
@@ -2115,6 +2275,7 @@
           html += '<span class="day-events">';
           const hasHoliday = Boolean(holiday);
           if (hasHoliday) html += '<span class="event-pill event-pill--holiday" title="' + escapeHtml(holiday) + '">' + escapeHtml(holiday) + "</span>";
+          if (seasonEvent) html += '<span class="event-pill event-pill--season" title="' + escapeHtml(seasonEvent.description) + '"><span class="event-pill-season-name">' + escapeHtml(seasonEvent.label) + '</span><span class="event-pill-season-symbol" aria-hidden="true">' + escapeHtml(seasonEvent.symbol) + "</span></span>";
           if (labelPeriod && (!hasHoliday || periods.length === 1)) html += '<span class="event-pill event-pill--' + labelPeriod.category + '">' + escapeHtml(labelPeriod.label.replace("Vacances de la ", "").replace("Vacances d'", "").replace("Vacances de ", "").replace("Vacances ", "")) + "</span>";
           else if (labelPeriod && hasHoliday) html += '<span class="event-pill event-pill--' + labelPeriod.category + '">' + escapeHtml(labelPeriod.label.replace("Vacances de la ", "").replace("Vacances d'", "").replace("Vacances de ", "").replace("Vacances ", "")) + "</span>";
           html += "</span></button>";
@@ -2130,6 +2291,7 @@
       const date = state.selectedDate;
       const key = dateKey(date);
       const holiday = holidayName(date);
+      const seasonEvent = seasonalEventOn(date);
       const periods = periodsForView(key);
       const week = isoWeek(date);
       const ordinal = dayOfYear(date);
@@ -2149,11 +2311,14 @@
       if (holiday) {
         html += '<div class="event-detail event-detail--holiday"><span class="event-detail-dot"></span><div><strong>' + escapeHtml(holiday) + '</strong><small>Jour férié national</small></div></div>';
       }
+      if (seasonEvent) {
+        html += '<div class="event-detail event-detail--season"><span class="event-detail-dot"></span><div><strong>' + escapeHtml(seasonEvent.label) + '<span class="event-detail-season-symbol" aria-hidden="true">' + escapeHtml(seasonEvent.symbol) + '</span></strong><small>' + escapeHtml(seasonEvent.description) + ' · repère astronomique de changement de saison</small></div></div>';
+      }
       periods.forEach(function (period) {
         const academyLine = period.academies.length ? "Académies : " + period.academies.join(", ") : period.zone;
         html += '<div class="event-detail event-detail--' + period.category + '"><span class="event-detail-dot"></span><div><strong>' + escapeHtml(period.label) + '</strong><small>' + escapeHtml(formatRange(period.startKey, period.endKey)) + '<br>' + escapeHtml(period.zone + " · année scolaire " + period.academicYear) + (period.academies.length ? '<br><span title="' + escapeHtml(academyLine) + '">' + escapeHtml(period.academies.length + " académie" + (period.academies.length > 1 ? "s" : "") + " concernée" + (period.academies.length > 1 ? "s" : "")) + "</span>" : "") + "</small></div></div>";
       });
-      if (!holiday && !periods.length) html = '<p class="no-event">Aucun jour férié ni période de vacances officielle pour cette date.</p>';
+      if (!holiday && !seasonEvent && !periods.length) html = '<p class="no-event">Aucun jour férié ni période de vacances officielle pour cette date.</p>';
       els.selectionEvents.innerHTML = html;
     }
 
