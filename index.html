@@ -385,6 +385,7 @@
     .solar-city { color: var(--accent-strong); font-size: 11px; font-weight: 760; }
     .solar-metric { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
     .solar-label { color: var(--muted-2); font-size: 9px; font-weight: 720; letter-spacing: .04em; text-transform: uppercase; }
+    .solar-label-short { display: none; }
     .solar-value { color: var(--ink); font-size: 11px; font-variant-numeric: tabular-nums; font-weight: 680; }
     .tools-controls { display: flex; align-items: center; justify-content: flex-end; gap: 13px; }
     .toggle-set { display: flex; align-items: center; gap: 15px; }
@@ -750,9 +751,26 @@
       .clock-time { font-size: 22px; }
       .calendar-card { padding: 17px 11px 15px; border-radius: 17px; }
       .calendar-heading { gap: 12px; margin-bottom: 14px; }
+      :root[data-calendar-period="quarter"] .calendar-heading {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "context context" "period view" "subtitle subtitle" "navigation navigation";
+        gap: 5px 12px;
+      }
+      :root[data-calendar-period="quarter"] .calendar-heading > div:first-child { display: contents; }
+      :root[data-calendar-period="quarter"] .month-context { grid-area: context; }
+      :root[data-calendar-period="quarter"] .month-title-line { grid-area: period; align-self: center; min-width: 0; margin-top: 0; }
+      :root[data-calendar-period="quarter"] .month-subtitle { grid-area: subtitle; margin-top: 0; }
+      :root[data-calendar-period="quarter"] .view-switch { position: static; grid-area: view; justify-self: end; align-self: center; }
+      :root[data-calendar-period="quarter"] .navigation { grid-area: navigation; }
       .view-switch { margin-left: 0; align-self: flex-start; }
       .month-title-line { flex-wrap: wrap; }
       h2 { font-size: 28px; }
+      :root[data-calendar-period="quarter"] .month-title-line { flex-wrap: nowrap; gap: 5px; }
+      :root[data-calendar-period="quarter"] #month-title {
+        min-width: 0;
+        font-size: clamp(14px, calc(9vw - 14.4px), 23px);
+        white-space: nowrap;
+      }
       .navigation { max-width: none; justify-content: space-between; gap: 5px; }
       .nav-group { gap: 4px; }
       .nav-button { min-width: 33px; min-height: 35px; padding: 0 7px; }
@@ -763,6 +781,9 @@
       .date-selectors select { width: 106px; }
       .date-selectors input { width: 68px; }
       .calendar-tools { align-items: flex-start; flex-direction: column; gap: 9px; margin-bottom: 8px; padding: 10px 0 11px; }
+      .solar-ephemeris { column-gap: 8px; }
+      .solar-label-full { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+      .solar-label-short { display: inline; }
       .tools-controls { width: 100%; flex-wrap: wrap; justify-content: space-between; }
       .toggle-set { width: 100%; justify-content: space-between; gap: 8px; }
       .print-button { margin-left: auto; }
@@ -794,6 +815,11 @@
       .legend-card { grid-column: span 2; }
       .legend-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 5px; }
       .legend-item { gap: 5px; font-size: 8px; }
+    }
+    @media (max-width: 340px) {
+      .solar-ephemeris { column-gap: 5px; }
+      .solar-label { font-size: 8px; letter-spacing: 0; }
+      .solar-value { font-size: 10px; }
     }
     @media (max-width: 390px) {
       .info-rail { grid-template-columns: 1fr; }
@@ -1091,7 +1117,6 @@
           </svg>
         </div>
         <div>
-          <p class="eyebrow">Le temps, en clair</p>
           <h1>Mon <span>Almanach</span></h1>
           <p class="today-date" id="today-human"></p>
         </div>
@@ -1131,7 +1156,6 @@
             <div class="month-context" id="month-context">Vue mensuelle</div>
             <div class="month-title-line">
               <h2 id="month-title"></h2>
-              <span class="year-badge" id="leap-badge">Année bissextile</span>
             </div>
             <p class="month-subtitle" id="month-subtitle"></p>
           </div>
@@ -1169,7 +1193,8 @@
             <span class="solar-city" title="Calculs astronomiques pour le centre de Paris">Paris</span>
             <span class="solar-metric"><span class="solar-label">Lever</span><time class="solar-value" id="solar-sunrise">--:--</time></span>
             <span class="solar-metric"><span class="solar-label">Coucher</span><time class="solar-value" id="solar-sunset">--:--</time></span>
-            <span class="solar-metric"><span class="solar-label">Ensoleillement</span><span class="solar-value" id="solar-daylight">-- h -- min</span></span>
+            <span class="solar-metric"><span class="solar-label"><span class="solar-label-full">Ensoleillement</span><span class="solar-label-short" aria-hidden="true">Soleil</span></span><span class="solar-value" id="solar-daylight">-- h -- min</span></span>
+            <span class="year-badge" id="leap-badge" title="Cette année compte 366 jours">Année bissextile</span>
           </div>
           <div class="tools-controls">
             <div class="toggle-set">
@@ -1277,7 +1302,7 @@
         </section>
       </aside>
     </main>
-    <p class="footer-note">Mon Almanach · Version 1.5 · Un calendrier local et autonome. Seules les vacances scolaires nécessitent une connexion.</p>
+    <p class="footer-note">Mon Almanach · Version 1.6 · Un calendrier local et autonome. Seules les vacances scolaires nécessitent une connexion.</p>
   </div>
 
   <script>
@@ -1574,7 +1599,7 @@
     const nowAtStart = new Date();
     const savedTheme = safeRead(STORAGE_KEYS.theme, "light");
     const THEMES = ["light", "dark", "leap-day", "dinky", "midnight"];
-    const savedZone = safeRead(STORAGE_KEYS.zone, "Zone A");
+    const savedZone = safeRead(STORAGE_KEYS.zone, "Toutes");
     const savedView = safeRead(STORAGE_KEYS.view, "month");
     const SEMESTER_ZONES = ["Zone A", "Zone B", "Zone C"];
     const ZONE_ACADEMY_CITIES = {
@@ -1584,7 +1609,7 @@
     };
     const state = {
       theme: THEMES.includes(savedTheme) ? savedTheme : "light",
-      zone: ["Zone A", "Zone B", "Zone C", "Toutes", "Aucunes"].includes(savedZone) ? savedZone : "Zone A",
+      zone: ["Zone A", "Zone B", "Zone C", "Toutes", "Aucunes"].includes(savedZone) ? savedZone : "Toutes",
       viewMode: savedView === "semester" ? "semester" : "month",
       showWeeks: safeRead(STORAGE_KEYS.weeks, "true") !== "false",
       showAdjacent: safeRead(STORAGE_KEYS.adjacent, "true") !== "false",
@@ -1608,7 +1633,7 @@
       semesterLoadingKey: null
     };
     if (state.viewMode === "semester") {
-      state.displayMonth = makeLocalDate(nowAtStart.getFullYear(), nowAtStart.getMonth() < 6 ? 0 : 6, 1);
+      state.displayMonth = makeLocalDate(nowAtStart.getFullYear(), periodStartMonth(nowAtStart.getMonth()), 1);
     }
 
     const els = {
@@ -2197,27 +2222,6 @@
       bindMobileRailCarousel();
       if (state.responsiveCalendarModeBound) return;
       state.responsiveCalendarModeBound = true;
-      function moveQuarter(event, direction) {
-        if (state.viewMode !== "semester" || monthSpanForView() !== 3) return;
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        state.displayMonth = makeLocalDate(state.displayMonth.getFullYear(), periodStartMonth(state.displayMonth.getMonth()) + direction * 3, 1);
-        renderCalendar();
-      }
-      els.previousMonth.addEventListener("click", function (event) { moveQuarter(event, -1); }, true);
-      els.nextMonth.addEventListener("click", function (event) { moveQuarter(event, 1); }, true);
-      const todayButton = Array.from(document.querySelectorAll("button")).find(function (button) {
-        return button.textContent.replace(/\s+/g, " ").trim().includes("Aujourd'hui");
-      });
-      if (todayButton) todayButton.addEventListener("click", function (event) {
-        if (state.viewMode !== "semester" || monthSpanForView() !== 3) return;
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        const today = new Date();
-        state.selectedDate = makeLocalDate(today.getFullYear(), today.getMonth(), today.getDate());
-        state.displayMonth = makeLocalDate(today.getFullYear(), Math.floor(today.getMonth() / 3) * 3, 1);
-        renderCalendar();
-      }, true);
       const mobileQuery = window.matchMedia("(max-width: 620px)");
       const refreshForViewport = function () { renderCalendar(); };
       if (mobileQuery.addEventListener) mobileQuery.addEventListener("change", refreshForViewport);
@@ -2308,6 +2312,7 @@
       const isQuarter = isSemester && monthSpan === 3;
       const month = isSemester ? periodStartMonth(state.displayMonth.getMonth()) : state.displayMonth.getMonth();
       document.documentElement.dataset.viewMode = state.viewMode;
+      document.documentElement.dataset.calendarPeriod = isQuarter ? "quarter" : isSemester ? "semester" : "month";
       const visibleZones = zonesForDisplay();
       document.documentElement.dataset.showZones = String(visibleZones.length > 0);
       document.documentElement.dataset.selectedZones = visibleZones.length === 0 ? "none" : visibleZones.length === 1 ? "single" : "all";
@@ -2718,11 +2723,15 @@
 
     function setViewMode(mode) {
       if (!["month", "semester"].includes(mode) || state.viewMode === mode) return;
-      if (mode === "semester") {
-        const firstMonth = state.displayMonth.getMonth() < 6 ? 0 : 6;
-        state.displayMonth = makeLocalDate(state.displayMonth.getFullYear(), firstMonth, 1);
+      if (mode === "semester" && window.matchMedia("(max-width: 620px)").matches) {
+        const now = new Date();
+        state.displayMonth = makeLocalDate(now.getFullYear(), now.getMonth(), 1);
+        state.selectedDate = makeLocalDate(now.getFullYear(), now.getMonth(), now.getDate());
       }
       state.viewMode = mode;
+      if (mode === "semester") {
+        state.displayMonth = makeLocalDate(state.displayMonth.getFullYear(), periodStartMonth(state.displayMonth.getMonth()), 1);
+      }
       safeWrite(STORAGE_KEYS.view, mode);
       renderCalendar();
       ensureCurrentData(false);
@@ -2730,8 +2739,8 @@
 
     // --- Navigation et événements ---
     function changeMonth(amount) {
-      const monthStep = state.viewMode === "semester" ? amount * 6 : amount;
-      const next = makeLocalDate(state.displayMonth.getFullYear(), state.displayMonth.getMonth() + monthStep, 1);
+      const monthStep = amount * monthSpanForView();
+      const next = makeLocalDate(state.displayMonth.getFullYear(), periodStartMonth(state.displayMonth.getMonth()) + monthStep, 1);
       if (Number.isNaN(next.getTime())) return;
       state.displayMonth = next;
       renderCalendar();
@@ -2748,7 +2757,7 @@
 
     function goToToday() {
       const now = new Date();
-      const displayMonth = state.viewMode === "semester" ? (now.getMonth() < 6 ? 0 : 6) : now.getMonth();
+      const displayMonth = periodStartMonth(now.getMonth());
       state.displayMonth = makeLocalDate(now.getFullYear(), displayMonth, 1);
       state.selectedDate = makeLocalDate(now.getFullYear(), now.getMonth(), now.getDate());
       renderCalendar();
@@ -2892,59 +2901,5 @@
     const clockInterval = window.setInterval(updateClock, 1000);
     ensureCurrentData(false);
   </script>
-<script>
-(() => {
-  const isMobile = () => window.matchMedia("(max-width: 620px)").matches;
-
-  function applyDisplayDefaults() {
-    document.querySelectorAll("body *").forEach((element) => {
-      if (element.children.length !== 0) return;
-      const text = element.textContent.replace(/\s+/g, " ").trim();
-      if (text.toLocaleLowerCase("fr-FR") === "le temps, en clair") {
-        element.remove();
-      } else if (/\bVersion\s+1\.5\b/i.test(text)) {
-        element.textContent = text.replace(/\bVersion\s+1\.5\b/i, "Version 1.6");
-      }
-    });
-
-    const zoneSelect = [...document.querySelectorAll("select")].find((select) =>
-      [...select.options].some((option) => /toutes/i.test(option.textContent))
-    );
-    const allZones = zoneSelect && [...zoneSelect.options].find((option) => /toutes/i.test(option.textContent));
-    if (zoneSelect && allZones && zoneSelect.value !== allZones.value) {
-      zoneSelect.value = allZones.value;
-      zoneSelect.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-  }
-
-  function showTodayInQuarter() {
-    window.setTimeout(() => {
-      const todayButton = [...document.querySelectorAll("button, [role='button']")].find((button) =>
-        /aujourd'hui/i.test(button.textContent || button.getAttribute("aria-label") || "")
-      );
-      if (todayButton) todayButton.click();
-    }, 0);
-  }
-
-  document.addEventListener("click", (event) => {
-    if (!isMobile()) return;
-    const control = event.target.closest("button, [role='button'], [data-mode], [data-view]");
-    if (!control) return;
-    const label = [control.textContent, control.getAttribute("aria-label"), control.dataset.mode, control.dataset.view]
-      .filter(Boolean)
-      .join(" ")
-      .toLocaleLowerCase("fr-FR");
-    if (/trimestre|quarter/.test(label) || /^(semestre|semester)$/.test((control.dataset.mode || control.dataset.view || "").toLowerCase())) {
-      showTodayInQuarter();
-    }
-  }, true);
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", applyDisplayDefaults, { once: true });
-  } else {
-    applyDisplayDefaults();
-  }
-})();
-</script>
 </body>
 </html>
