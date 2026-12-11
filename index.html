@@ -392,6 +392,13 @@
     .tools-controls { display: flex; align-items: center; justify-content: flex-end; gap: 13px; }
     .agenda-control { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 10px; font-weight: 650; white-space: nowrap; }
     .agenda-control select { height: 31px; max-width: 115px; padding: 0 8px; color: var(--ink); border: 1px solid var(--line); border-radius: 9px; background: var(--paper); font: inherit; font-size: 10px; cursor: pointer; }
+    .agenda-person--alicia { --agenda-person-ink: var(--autumn); --agenda-person-soft: var(--autumn-soft); }
+    .agenda-person--melody { --agenda-person-ink: var(--accent-strong); --agenda-person-soft: var(--accent-soft); }
+    :root[data-theme="dinky"] .agenda-person--alicia { --agenda-person-ink: var(--winter); --agenda-person-soft: var(--winter-soft); }
+    .agenda-legend { display: none; align-items: center; gap: 9px; }
+    :root[data-agenda="all"][data-view-mode="month"] .agenda-legend { display: inline-flex; }
+    .agenda-legend-item { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 10px; font-weight: 650; white-space: nowrap; }
+    .agenda-legend-item i { width: 8px; height: 8px; border-radius: 3px; background: var(--agenda-person-ink); }
     .calendar-grid { display: grid; min-height: 570px; grid-template-columns: 35px repeat(7, minmax(0, 1fr)); gap: 5px; }
     .semester-scroll { min-width: 0; min-height: 570px; overflow-x: auto; overscroll-behavior-x: contain; padding: 1px 1px 7px; }
     .semester-zone-key { display: flex; align-items: center; gap: 9px; margin: 0 2px 8px; }
@@ -541,23 +548,21 @@
     .day-events { display: flex; min-height: 19px; flex-direction: column; align-items: flex-start; gap: 3px; margin-top: 5px; overflow: hidden; }
     .day-slot .day-cell--has-agenda { padding-bottom: 34px; }
     .day-cell--has-agenda .day-events:empty { display: none; }
+    .agenda-day-icons { position: absolute; z-index: 4; right: 5px; bottom: 4px; display: flex; gap: 3px; }
     .agenda-day-icon {
-      position: absolute;
-      z-index: 4;
-      right: 5px;
-      bottom: 4px;
       display: grid;
+      flex: 0 0 auto;
       width: 28px;
       height: 28px;
       place-items: center;
       padding: 0;
-      color: var(--accent-strong);
+      color: var(--agenda-person-ink, var(--accent-strong));
       border: 0;
       border-radius: 8px;
-      background: var(--accent-soft);
+      background: var(--agenda-person-soft, var(--accent-soft));
       cursor: pointer;
     }
-    .agenda-day-icon:hover { background: color-mix(in srgb, var(--accent) 25%, var(--paper)); }
+    .agenda-day-icon:hover { background: color-mix(in srgb, var(--agenda-person-ink, var(--accent)) 25%, var(--paper)); }
     .agenda-day-icon svg { width: 16px; height: 16px; }
     .day-slot--adjacent .agenda-day-icon { opacity: .55; }
     .event-pill {
@@ -618,11 +623,16 @@
     .agenda-dialog-message:empty, .agenda-course-list:empty { display: none; }
     .agenda-course-list { display: grid; gap: 7px; padding: 0; margin: 14px 0 0; list-style: none; }
     .agenda-course { display: grid; grid-template-columns: 102px minmax(0, 1fr); align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--paper-soft); }
-    .agenda-course--current { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); background: color-mix(in srgb, var(--accent-soft) 75%, var(--paper-soft)); }
+    .agenda-course--activity { border-color: color-mix(in srgb, var(--agenda-person-ink) 24%, var(--line)); background: color-mix(in srgb, var(--agenda-person-soft) 70%, var(--paper-soft)); }
+    .agenda-course--current { border-color: color-mix(in srgb, var(--agenda-person-ink, var(--accent)) 45%, var(--line)); background: color-mix(in srgb, var(--agenda-person-soft, var(--accent-soft)) 95%, var(--paper-soft)); box-shadow: inset 3px 0 var(--agenda-person-ink, var(--accent)); }
     .agenda-course-time { color: var(--accent-strong); font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 750; white-space: nowrap; }
+    .agenda-course-owner { display: block; margin-top: 3px; color: color-mix(in srgb, var(--agenda-person-ink) 70%, var(--ink)); font-size: 9px; font-weight: 700; line-height: 1.2; }
     .agenda-course-subject { display: block; color: var(--ink); font-size: 13px; font-weight: 720; }
     .agenda-course-meta { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; line-height: 1.4; }
     .agenda-meta-compact { display: none; }
+    .agenda-course-list--many { gap: 4px; margin-top: 10px; }
+    .agenda-course-list--many .agenda-course { padding-top: 7px; padding-bottom: 7px; }
+    .agenda-course-list--many .agenda-course-meta { margin-top: 2px; line-height: 1.25; }
 
     .info-rail { display: flex; flex-direction: column; gap: 14px; }
     .info-rail > .rail-card { flex: 1 1 auto; }
@@ -774,6 +784,9 @@
       .calendar-tools { flex-wrap: wrap; }
       .solar-ephemeris { flex: 1 1 340px; }
       .tools-controls { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; }
+      .agenda-day-icons--multiple { width: min(50px, calc(100% - 6px)); flex-wrap: wrap; justify-content: flex-end; gap: 2px; }
+      .agenda-day-icons--multiple .agenda-day-icon { width: 22px; height: 22px; }
+      .day-slot--three-icons .day-cell--has-agenda { padding-bottom: 53px; }
     }
     @media (max-width: 820px) {
       .hero { align-items: flex-start; }
@@ -858,7 +871,11 @@
       .day-saint { min-height: 9px; font-size: 8px; }
       .day-events { gap: 2px; margin-top: 3px; }
       .event-pill { max-width: 100%; padding: 2px 3px; font-size: 6px; line-height: 1.15; border-radius: 4px; }
-      .agenda-day-icon { right: 3px; bottom: 3px; }
+      .agenda-day-icons { right: 3px; bottom: 3px; }
+      .agenda-day-icons--multiple { flex-direction: column; gap: 1px; }
+      .agenda-day-icons--multiple .agenda-day-icon { width: 24px; height: 22px; border-radius: 6px; }
+      .day-slot--multiple .day-cell--has-agenda { padding-bottom: 50px; }
+      .day-slot--three-icons .day-cell--has-agenda { padding-bottom: 73px; }
       .agenda-dialog { padding: 18px 15px; border-radius: 15px; }
       .agenda-course { grid-template-columns: 90px minmax(0, 1fr); gap: 8px; padding: 10px 9px; }
       .agenda-course-time { font-size: 11px; }
@@ -896,6 +913,10 @@
       .agenda-course { padding-top: 6px; padding-bottom: 6px; }
       .agenda-course-subject { line-height: 1.2; }
       .agenda-course-meta { margin-top: 2px; line-height: 1.2; }
+      .agenda-course-list--many { gap: 3px; margin-top: 7px; }
+      .agenda-course-list--many .agenda-course { padding-top: 4px; padding-bottom: 4px; }
+      .agenda-course-list--many .agenda-meta-full { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+      .agenda-course-list--many .agenda-meta-compact { display: inline; }
     }
     @media (max-height: 540px) {
       .agenda-dialog { padding-top: 10px; padding-bottom: 10px; }
@@ -906,6 +927,8 @@
       .agenda-dialog-nav-button { min-height: 30px; }
       .agenda-course-list { gap: 3px; margin-top: 6px; }
       .agenda-course { padding-top: 4px; padding-bottom: 4px; }
+      .agenda-course-list--many { gap: 2px; margin-top: 5px; }
+      .agenda-course-list--many .agenda-course { padding-top: 3px; padding-bottom: 3px; }
       .agenda-course-meta { font-size: 10px; line-height: 1.15; }
       .agenda-meta-full { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
       .agenda-meta-compact { display: inline; }
@@ -1067,7 +1090,7 @@
       .week-number { color: #687580; font-size: 6pt; }
       .day-cell { min-width: 0; min-height: 18mm; padding: 1mm; border-radius: 1mm; color: var(--ink); transform: none; }
       .day-slot .day-cell--has-agenda { padding: 1mm; }
-      .agenda-day-icon, .agenda-dialog { display: none !important; }
+      .agenda-day-icons, .agenda-dialog { display: none !important; }
       .day-cell:hover { transform: none; }
       .day-number { font-size: 9pt; }
       .day-cell--today .day-number { width: 6mm; height: 6mm; margin: 0; border-radius: 1.5mm; }
@@ -1293,11 +1316,17 @@
           </div>
           <div class="tools-controls">
             <label class="agenda-control" for="agenda-select">Agenda
-              <select id="agenda-select" aria-label="Afficher l’agenda de Melody">
-                <option value="melody">Melody</option>
+              <select id="agenda-select" aria-label="Choisir un agenda">
                 <option value="none">Aucun</option>
+                <option value="alicia">Alicia</option>
+                <option value="melody">Melody</option>
+                <option value="all">Tous</option>
               </select>
             </label>
+            <span class="agenda-legend" aria-label="Couleurs des agendas">
+              <span class="agenda-legend-item agenda-person--alicia"><i aria-hidden="true"></i>Alicia</span>
+              <span class="agenda-legend-item agenda-person--melody"><i aria-hidden="true"></i>Melody</span>
+            </span>
             <button class="sync-button print-button" id="print-button" type="button" aria-label="Imprimer le calendrier ou l’enregistrer en PDF" title="Imprimer ou enregistrer en PDF">
               <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6 6V2.8h8V6M5 14H3.5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H15M6 11.5h8v5.7H6z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M15.2 9.5h.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
               Imprimer
@@ -1399,26 +1428,26 @@
         </section>
       </aside>
     </main>
-    <p class="footer-note">Mon Almanach · Version 1.7 · Un calendrier local et autonome. Seules les vacances scolaires nécessitent une connexion.</p>
+    <p class="footer-note">Mon Almanach · Version 1.8 · Un calendrier local et autonome. Seules les vacances scolaires nécessitent une connexion.</p>
   </div>
 
   <dialog class="agenda-dialog" id="melody-dialog" aria-labelledby="melody-dialog-title" aria-describedby="melody-dialog-date">
     <div class="agenda-dialog-header">
       <div>
-        <p class="agenda-dialog-kicker">Agenda de Melody</p>
-        <h3 class="agenda-dialog-title" id="melody-dialog-title">Cours de la journée</h3>
+        <p class="agenda-dialog-kicker" id="melody-dialog-owner">Agenda de Melody</p>
+        <h3 class="agenda-dialog-title" id="melody-dialog-title">Cours et activités</h3>
         <p class="agenda-dialog-date" id="melody-dialog-date" aria-live="polite" aria-atomic="true"></p>
       </div>
-      <button class="agenda-dialog-close" id="melody-dialog-close" type="button" aria-label="Fermer la fenêtre des cours" autofocus>
+      <button class="agenda-dialog-close" id="melody-dialog-close" type="button" aria-label="Fermer l’agenda" autofocus>
         <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
       </button>
     </div>
     <div class="agenda-dialog-navigation" role="group" aria-label="Navigation dans les jours">
-      <button class="agenda-dialog-nav-button" id="melody-dialog-previous" type="button" aria-label="Voir les cours du jour précédent">
+      <button class="agenda-dialog-nav-button" id="melody-dialog-previous" type="button" aria-label="Voir l’agenda du jour précédent">
         <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m12.5 4.5-5.5 5.5 5.5 5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Précédent
       </button>
-      <button class="agenda-dialog-nav-button" id="melody-dialog-today" type="button" aria-label="Voir les cours d’aujourd’hui">Aujourd’hui</button>
-      <button class="agenda-dialog-nav-button" id="melody-dialog-next" type="button" aria-label="Voir les cours du jour suivant">
+      <button class="agenda-dialog-nav-button" id="melody-dialog-today" type="button" aria-label="Voir l’agenda d’aujourd’hui">Aujourd’hui</button>
+      <button class="agenda-dialog-nav-button" id="melody-dialog-next" type="button" aria-label="Voir l’agenda du jour suivant">
         Suivant<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7.5 4.5 5.5 5.5-5.5 5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
     </div>
@@ -1481,6 +1510,24 @@
         { time: "11:00", subject: "Espagnol LV2", short: "Espagnol", teacher: "Iori L.", room: "S 10" },
         { time: "13:30", subject: "Français", short: "Français", teacher: "Weber M.", room: "S 4" }
       ]
+    };
+    const ACTIVITY_TIMETABLE = {
+      alicia: {
+        2: [{ kind: "dance", subject: "Danse", time: "18:30", end: "19:30" }],
+        3: [{ kind: "gym", subject: "Gym", time: "16:00", end: "18:00" }],
+        6: [{ kind: "gym", subject: "Gym", time: "14:00", end: "16:00" }]
+      },
+      melody: {
+        1: [{ kind: "solfege", subject: "Solfège", time: "18:30", end: "19:30" }],
+        2: [{ kind: "dance", subject: "Danse", time: "19:30", end: "20:30" }],
+        4: [{ kind: "clarinet", subject: "Clarinette", time: "18:15", end: "19:30" }]
+      }
+    };
+    const ACTIVITY_ICONS = {
+      dance: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="3.5" r="1.7" stroke="currentColor" stroke-width="1.4"/><path d="M10 5.5v4M10 7.5 5.3 6M10 7.5l4.7-1.5M10 9.5l-3.4 3.2h6.8L10 9.5Zm-1 3.2-1.3 4M11 12.7l1.7 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      gym: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6 10h8M3.3 7v6M5 5.7v8.6M15 5.7v8.6M16.7 7v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+      solfege: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M8 13.5V5l7-1.5V12M8 7l7-1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="6.4" cy="13.8" rx="2.1" ry="1.5" fill="currentColor"/><ellipse cx="13.4" cy="12.3" rx="2.1" ry="1.5" fill="currentColor"/></svg>',
+      clarinet: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M9 2h2l.4 3H8.6L9 2Zm-.4 3h2.8v9l1.3 3H7.3l1.3-3V5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M9.8 7.1h.4m-.4 2.4h.4m-.4 2.4h.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
     };
     const MONTHS = new Intl.DateTimeFormat("fr-FR", { month: "long" });
     const WEEKDAYS_LONG = new Intl.DateTimeFormat("fr-FR", { weekday: "long" });
@@ -1763,6 +1810,7 @@
     const THEMES = ["light", "dark", "leap-day", "dinky", "midnight"];
     const savedZone = safeRead(STORAGE_KEYS.zone, "Toutes");
     const savedView = safeRead(STORAGE_KEYS.view, "month");
+    const savedAgenda = safeRead(STORAGE_KEYS.agenda, "melody");
     const SEMESTER_ZONES = ["Zone A", "Zone B", "Zone C"];
     const ZONE_ACADEMY_CITIES = {
       "Zone A": "Besançon, Bordeaux, Clermont-Ferrand, Dijon, Grenoble, Limoges, Lyon, Poitiers",
@@ -1773,7 +1821,7 @@
       theme: THEMES.includes(savedTheme) ? savedTheme : "light",
       zone: ["Zone A", "Zone B", "Zone C", "Toutes", "Aucunes"].includes(savedZone) ? savedZone : "Toutes",
       viewMode: savedView === "semester" ? "semester" : "month",
-      showMelodyAgenda: safeRead(STORAGE_KEYS.agenda, "melody") !== "none",
+      agenda: ["melody", "alicia", "all", "none"].includes(savedAgenda) ? savedAgenda : "melody",
       displayMonth: makeLocalDate(nowAtStart.getFullYear(), nowAtStart.getMonth(), 1),
       selectedDate: makeLocalDate(nowAtStart.getFullYear(), nowAtStart.getMonth(), nowAtStart.getDate()),
       periods: [],
@@ -1825,6 +1873,8 @@
       solarDaylight: document.getElementById("solar-daylight"),
       agendaSelect: document.getElementById("agenda-select"),
       melodyDialog: document.getElementById("melody-dialog"),
+      melodyDialogOwner: document.getElementById("melody-dialog-owner"),
+      melodyDialogTitle: document.getElementById("melody-dialog-title"),
       melodyDialogDate: document.getElementById("melody-dialog-date"),
       melodyDialogCourses: document.getElementById("melody-dialog-courses"),
       melodyDialogMessage: document.getElementById("melody-dialog-message"),
@@ -2292,15 +2342,17 @@
 
     function melodyPeriodsForYear(year) {
       if (state.zone === "Zone A" && state.loadedRange && year >= state.loadedRange.fromYear && year <= state.loadedRange.toYear) {
-        return ["error", "empty"].includes(state.dataStatus) || !state.periods.length ? null : state.periods;
+        if (!["error", "empty"].includes(state.dataStatus) && state.periods.length) return state.periods;
       }
       if (state.zone === "Toutes" && state.semesterLoadedRange && year >= state.semesterLoadedRange.fromYear && year <= state.semesterLoadedRange.toYear) {
         const zoneAPeriods = state.semesterPeriodsByZone["Zone A"] || [];
-        if (["error", "empty"].includes(state.semesterDataStatus) || !zoneAPeriods.length) return null;
-        return zoneAPeriods;
+        if (!["error", "empty"].includes(state.semesterDataStatus) && zoneAPeriods.length) return zoneAPeriods;
       }
-      if (state.melodyLoadedRange && year >= state.melodyLoadedRange.fromYear && year <= state.melodyLoadedRange.toYear) return state.melodyPeriods.length ? state.melodyPeriods : null;
-      if (state.semesterLoadedRange && year >= state.semesterLoadedRange.fromYear && year <= state.semesterLoadedRange.toYear) return state.semesterPeriodsByZone["Zone A"] || [];
+      if (state.melodyLoadedRange && year >= state.melodyLoadedRange.fromYear && year <= state.melodyLoadedRange.toYear && state.melodyPeriods.length) return state.melodyPeriods;
+      if (state.semesterLoadedRange && year >= state.semesterLoadedRange.fromYear && year <= state.semesterLoadedRange.toYear) {
+        const zoneAPeriods = state.semesterPeriodsByZone["Zone A"] || [];
+        if (zoneAPeriods.length) return zoneAPeriods;
+      }
       return null;
     }
 
@@ -2309,17 +2361,40 @@
       return date.getDay() === 0 || date.getDay() === 6 || month === 7 || Boolean(holidayName(date));
     }
 
+    function hasAcademicYearPeriods(date, periods) {
+      const startYear = date.getFullYear() - (date.getMonth() < 8 ? 1 : 0);
+      const academicYear = String(startYear) + "-" + String(startYear + 1);
+      return Array.isArray(periods) && periods.some(function (period) { return period.academicYear === academicYear; });
+    }
+
     function isMelodySchoolDay(date, periods) {
       if (isMelodyDayOff(date)) return false;
       const key = dateKey(date);
       const schoolPeriods = periods === undefined ? melodyPeriodsForYear(date.getFullYear()) : periods;
-      return Array.isArray(schoolPeriods) && !schoolPeriods.some(function (period) { return periodContains(period, key); });
+      return hasAcademicYearPeriods(date, schoolPeriods) && !schoolPeriods.some(function (period) { return periodContains(period, key); });
     }
 
     function melodyCoursesForDate(date, periods) {
-      if (!state.showMelodyAgenda || !isMelodySchoolDay(date, periods)) return [];
+      if (!["melody", "all"].includes(state.agenda) || !isMelodySchoolDay(date, periods)) return [];
       const weekType = melodyWeekType(date);
       return (MELODY_TIMETABLE[date.getDay()] || []).filter(function (course) { return !course.weeks || course.weeks === weekType; });
+    }
+
+    function selectedAgendaOwners() {
+      if (state.agenda === "all") return ["alicia", "melody"];
+      return state.agenda === "none" ? [] : [state.agenda];
+    }
+
+    function agendaActivitiesForDate(date, periods) {
+      const activities = selectedAgendaOwners().flatMap(function (owner) {
+        return ((ACTIVITY_TIMETABLE[owner] || {})[date.getDay()] || []).map(function (activity) {
+          return Object.assign({ owner: owner }, activity);
+        });
+      });
+      if (!activities.length || date.getMonth() === 7) return [];
+      const schoolPeriods = periods === undefined ? melodyPeriodsForYear(date.getFullYear()) : periods;
+      if (!hasAcademicYearPeriods(date, schoolPeriods)) return [];
+      return schoolPeriods.some(function (period) { return periodContains(period, dateKey(date)); }) ? [] : activities;
     }
 
     function melodyCourseEnd(course) {
@@ -2376,13 +2451,23 @@
 
     function renderMelodyDialog(date, loadedPeriods) {
       const key = dateKey(date);
+      const isCombined = state.agenda === "all";
+      const hasMelody = state.agenda === "melody" || isCombined;
       els.melodyDialog.dataset.agendaDate = key;
-      els.melodyDialogDate.textContent = formatDate(date, FULL_DATE) + " · Semaine " + String(isoWeek(date).week).padStart(2, "0") + " " + melodyWeekType(date);
+      els.melodyDialogOwner.textContent = isCombined ? "Agendas d’Alicia et Melody" : hasMelody ? "Agenda de Melody" : "Agenda d’Alicia";
+      els.melodyDialogTitle.textContent = hasMelody ? "Cours et activités" : "Activités de la journée";
+      els.melodyDialogDate.textContent = formatDate(date, FULL_DATE) + " · Semaine " + String(isoWeek(date).week).padStart(2, "0") + (hasMelody ? " " + melodyWeekType(date) : "");
       els.melodyDialogCourses.innerHTML = "";
+      els.melodyDialogCourses.classList.remove("agenda-course-list--many");
       els.melodyDialogMessage.textContent = "";
 
-      if (isMelodyDayOff(date)) {
-        els.melodyDialogMessage.textContent = "Aucun cours pour cette journée.";
+      const possibleSchool = hasMelody && !isMelodyDayOff(date);
+      const possibleActivities = date.getMonth() !== 7 && selectedAgendaOwners().some(function (owner) {
+        return ((ACTIVITY_TIMETABLE[owner] || {})[date.getDay()] || []).length > 0;
+      });
+      const emptyMessage = hasMelody ? "Aucun cours ou activité pour cette journée." : "Aucune activité pour cette journée.";
+      if (!possibleSchool && !possibleActivities) {
+        els.melodyDialogMessage.textContent = emptyMessage;
         return;
       }
 
@@ -2397,22 +2482,38 @@
         return;
       }
 
-      const courses = melodyCoursesForDate(date, periods);
-      if (!courses.length) {
-        els.melodyDialogMessage.textContent = "Aucun cours pour cette journée.";
+      if (!hasAcademicYearPeriods(date, periods) && !periods.some(function (period) { return periodContains(period, key); })) {
+        els.melodyDialogMessage.textContent = "Le calendrier scolaire de cette année n’est pas disponible.";
         return;
       }
-      els.melodyDialogCourses.innerHTML = courses.map(function (course) {
+
+      const entries = melodyCoursesForDate(date, periods).map(function (course) {
+        return Object.assign({ kind: "school", owner: "melody" }, course);
+      }).concat(agendaActivitiesForDate(date, periods)).sort(function (a, b) { return a.time.localeCompare(b.time); });
+      if (!entries.length) {
+        els.melodyDialogMessage.textContent = emptyMessage;
+        return;
+      }
+      els.melodyDialogCourses.classList.toggle("agenda-course-list--many", entries.length > 6);
+      els.melodyDialogCourses.innerHTML = entries.map(function (course) {
         const end = melodyCourseEnd(course);
-        const room = course.room === "Salle non indiquée" ? course.room : "Salle : " + course.room;
-        const compactRoom = course.room === "Salle non indiquée" ? "Salle non indiquée" : course.room;
-        return '<li class="agenda-course" data-start="' + escapeHtml(course.time) + '" data-end="' + escapeHtml(end) + '"><span class="agenda-course-time"><time datetime="' + escapeHtml(course.time) + '">' + escapeHtml(course.time) + '</time> – <time datetime="' + escapeHtml(end) + '">' + escapeHtml(end) + '</time></span><span><strong class="agenda-course-subject">' + escapeHtml(course.subject) + '</strong><span class="agenda-course-meta"><span class="agenda-meta-full">Professeur : ' + escapeHtml(course.teacher) + '<br>' + escapeHtml(room) + '</span><span class="agenda-meta-compact" aria-hidden="true">' + escapeHtml(course.teacher + " · " + compactRoom) + '</span></span></span></li>';
+        const ownerName = course.owner === "alicia" ? "Alicia" : "Melody";
+        const ownerLabel = isCombined ? '<span class="agenda-course-owner">' + ownerName + '</span>' : "";
+        let details = "";
+        if (course.kind === "school") {
+          const room = course.room === "Salle non indiquée" ? course.room : "Salle : " + course.room;
+          const compactRoom = course.room === "Salle non indiquée" ? "Salle non indiquée" : course.room;
+          details = '<span class="agenda-course-meta"><span class="agenda-meta-full">Professeur : ' + escapeHtml(course.teacher) + '<br>' + escapeHtml(room) + '</span><span class="agenda-meta-compact" aria-hidden="true">' + escapeHtml(course.teacher + " · " + compactRoom) + '</span></span>';
+        }
+        return '<li class="agenda-course agenda-person--' + escapeHtml(course.owner) + (course.kind === "school" ? '' : ' agenda-course--activity') + '" data-agenda-owner="' + escapeHtml(course.owner) + '" data-agenda-kind="' + escapeHtml(course.kind) + '" data-start="' + escapeHtml(course.time) + '" data-end="' + escapeHtml(end) + '"><span class="agenda-course-time"><time datetime="' + escapeHtml(course.time) + '">' + escapeHtml(course.time) + '</time> – <time datetime="' + escapeHtml(end) + '">' + escapeHtml(end) + '</time>' + ownerLabel + '</span><span><strong class="agenda-course-subject">' + escapeHtml(course.subject) + '</strong>' + details + '</span></li>';
       }).join("");
       updateMelodyCurrentCourse(new Date());
     }
 
-    function openMelodyDialog(date) {
+    function openMelodyDialog(date, trigger) {
       els.melodyDialog.dataset.triggerDate = dateKey(date);
+      els.melodyDialog.dataset.triggerKind = trigger.dataset.agendaKind || "school";
+      els.melodyDialog.dataset.triggerOwner = trigger.dataset.agendaOwner || "melody";
       renderMelodyDialog(date);
       if (!els.melodyDialog.open) els.melodyDialog.showModal();
     }
@@ -2670,7 +2771,8 @@
       const month = isSemester ? periodStartMonth(state.displayMonth.getMonth()) : state.displayMonth.getMonth();
       document.documentElement.dataset.viewMode = state.viewMode;
       document.documentElement.dataset.calendarPeriod = isQuarter ? "quarter" : isSemester ? "semester" : "month";
-      els.agendaSelect.value = state.showMelodyAgenda ? "melody" : "none";
+      document.documentElement.dataset.agenda = state.agenda;
+      els.agendaSelect.value = state.agenda;
       const visibleZones = zonesForDisplay();
       document.documentElement.dataset.showZones = String(visibleZones.length > 0);
       document.documentElement.dataset.selectedZones = visibleZones.length === 0 ? "none" : visibleZones.length === 1 ? "single" : "all";
@@ -2868,7 +2970,9 @@
           const saints = saintNamesOn(date);
           const saint = saints[0] || "";
           const periods = monthPeriods.filter(function (period) { return periodContains(period, key); });
-          const agendaCourses = state.viewMode === "month" ? melodyCoursesForDate(date) : [];
+          const agendaCourses = melodyCoursesForDate(date);
+          const activities = agendaActivitiesForDate(date);
+          const agendaIconCount = (agendaCourses.length ? 1 : 0) + activities.length;
           const period = periods[0] || null;
           const labelPeriod = periodLabelForCell(periods, key, monthStartKey);
           const classes = ["day-cell"];
@@ -2879,11 +2983,11 @@
           if (isToday) classes.push("day-cell--today");
           if (isSelected) classes.push("day-cell--selected");
           if (period) classes.push("day-cell--break-" + period.category);
-          if (agendaCourses.length) classes.push("day-cell--has-agenda");
+          if (agendaIconCount) classes.push("day-cell--has-agenda");
           const tooltip = makeTooltip(date, holiday, periods, seasonEvent);
           const safeTooltip = escapeHtml(tooltip);
           const safeLabel = escapeHtml(formatDate(date, FULL_DATE));
-          html += '<div class="day-slot' + (!inMonth ? ' day-slot--adjacent' : '') + '">';
+          html += '<div class="day-slot' + (!inMonth ? ' day-slot--adjacent' : '') + (agendaIconCount > 1 ? ' day-slot--multiple' : '') + (agendaIconCount > 2 ? ' day-slot--three-icons' : '') + '">';
           html += '<button type="button" class="' + classes.join(" ") + '" data-date="' + key + '" data-tooltip="' + safeTooltip + '" title="' + safeTooltip + '" aria-label="' + safeLabel + '. ' + safeTooltip + '">';
           html += '<span class="day-top"><span class="day-number">' + date.getDate() + '</span><span class="day-index">J' + dayOfYear(date) + "</span></span>";
           html += '<span class="day-saint" title="' + escapeHtml(saints.join(" · ")) + '">' + escapeHtml(shortSaintName(saint)) + '</span>';
@@ -2894,9 +2998,19 @@
           if (labelPeriod && (!hasHoliday || periods.length === 1)) html += '<span class="event-pill event-pill--' + labelPeriod.category + '">' + escapeHtml(labelPeriod.label.replace("Vacances de la ", "").replace("Vacances d'", "").replace("Vacances de ", "").replace("Vacances ", "")) + "</span>";
           else if (labelPeriod && hasHoliday) html += '<span class="event-pill event-pill--' + labelPeriod.category + '">' + escapeHtml(labelPeriod.label.replace("Vacances de la ", "").replace("Vacances d'", "").replace("Vacances de ", "").replace("Vacances ", "")) + "</span>";
           html += "</span></button>";
-          if (agendaCourses.length) {
-            const agendaLabel = escapeHtml("Voir les cours de Melody du " + formatDate(date, FULL_DATE));
-            html += '<button type="button" class="agenda-day-icon" data-agenda-date="' + key + '" aria-haspopup="dialog" aria-controls="melody-dialog" aria-label="' + agendaLabel + '" title="Voir les cours de Melody"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 3.5h8.5a2 2 0 0 1 2 2v10.8H5.4A1.4 1.4 0 0 1 4 14.9V3.5Zm0 10.1h9.1M7 6.5h4.5M7 9h4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+          if (agendaIconCount) {
+            html += '<div class="agenda-day-icons' + (agendaIconCount > 1 ? ' agenda-day-icons--multiple' : '') + '">';
+            if (agendaCourses.length) {
+              const agendaLabel = escapeHtml("Voir les cours de Melody du " + formatDate(date, FULL_DATE));
+              html += '<button type="button" class="agenda-day-icon agenda-person--melody" data-agenda-date="' + key + '" data-agenda-kind="school" data-agenda-owner="melody" aria-haspopup="dialog" aria-controls="melody-dialog" aria-label="' + agendaLabel + '" title="Voir les cours de Melody"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 3.5h8.5a2 2 0 0 1 2 2v10.8H5.4A1.4 1.4 0 0 1 4 14.9V3.5Zm0 10.1h9.1M7 6.5h4.5M7 9h4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+            }
+            activities.forEach(function (activity) {
+              const owner = activity.owner === "alicia" ? "Alicia" : "Melody";
+              const description = activity.subject + " · " + owner + " · " + activity.time + " – " + activity.end;
+              const label = escapeHtml(description + " · " + formatDate(date, FULL_DATE));
+              html += '<button type="button" class="agenda-day-icon agenda-activity-icon agenda-person--' + escapeHtml(activity.owner) + '" data-agenda-date="' + key + '" data-agenda-kind="' + escapeHtml(activity.kind) + '" data-agenda-owner="' + escapeHtml(activity.owner) + '" aria-haspopup="dialog" aria-controls="melody-dialog" aria-label="' + label + '" title="' + escapeHtml(description) + '">' + ACTIVITY_ICONS[activity.kind] + '</button>';
+            });
+            html += '</div>';
           }
           html += "</div>";
         }
@@ -3069,7 +3183,7 @@
     }
 
     function ensureCurrentData(force) {
-      if (state.viewMode === "month" && state.showMelodyAgenda && !["Zone A", "Toutes"].includes(state.zone)) ensureMelodySchoolData(force);
+      if (state.viewMode === "month" && state.agenda !== "none" && !["Zone A", "Toutes"].includes(state.zone)) ensureMelodySchoolData(force);
       if (state.zone === "Aucunes") {
         state.requestId += 1;
         state.loading = false;
@@ -3174,10 +3288,10 @@
       els.nextYear.addEventListener("click", function () { changeYear(1); });
       els.todayButton.addEventListener("click", goToToday);
       els.agendaSelect.addEventListener("change", function () {
-        state.showMelodyAgenda = els.agendaSelect.value === "melody";
-        safeWrite(STORAGE_KEYS.agenda, state.showMelodyAgenda ? "melody" : "none");
+        state.agenda = ["melody", "alicia", "all", "none"].includes(els.agendaSelect.value) ? els.agendaSelect.value : "none";
+        safeWrite(STORAGE_KEYS.agenda, state.agenda);
         renderCalendar();
-        if (state.showMelodyAgenda) ensureCurrentData(false);
+        if (state.agenda !== "none") ensureCurrentData(false);
       });
       els.melodyDialogClose.addEventListener("click", function () { els.melodyDialog.close(); });
       els.melodyDialogPrevious.addEventListener("click", function () { changeMelodyDialogDay(-1); });
@@ -3188,7 +3302,11 @@
       els.melodyDialogNext.addEventListener("click", function () { changeMelodyDialogDay(1); });
       els.melodyDialog.addEventListener("close", function () {
         const key = els.melodyDialog.dataset.triggerDate;
-        const trigger = Array.from(els.calendarGrid.querySelectorAll("button[data-agenda-date]")).find(function (button) { return button.dataset.agendaDate === key; });
+        const kind = els.melodyDialog.dataset.triggerKind;
+        const owner = els.melodyDialog.dataset.triggerOwner;
+        const trigger = Array.from(els.calendarGrid.querySelectorAll("button[data-agenda-date]")).find(function (button) {
+          return button.dataset.agendaDate === key && button.dataset.agendaKind === kind && button.dataset.agendaOwner === owner;
+        });
         if (trigger) trigger.focus({ preventScroll: true });
       });
       document.addEventListener("keydown", function (event) {
@@ -3222,7 +3340,7 @@
         const agendaButton = event.target.closest("button[data-agenda-date]");
         if (agendaButton) {
           const date = parseDateKey(agendaButton.dataset.agendaDate);
-          if (date) openMelodyDialog(date);
+          if (date) openMelodyDialog(date, agendaButton);
           return;
         }
         const button = event.target.closest("button[data-date]");
